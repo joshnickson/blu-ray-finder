@@ -222,30 +222,30 @@ h6 {
 }
 
 .brut-deal-link--hmv {
-  box-shadow: 2px 2px 0 var(--color-hmv);
+  box-shadow: var(--shadow-s);
 }
 .brut-deal-link--hmv:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--color-hmv);
+  box-shadow: var(--shadow);
 }
 
 .brut-deal-link--amazon {
-  box-shadow: 2px 2px 0 var(--color-amazon);
+  box-shadow: var(--shadow-s);
 }
 .brut-deal-link--amazon:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--color-amazon);
+  box-shadow: var(--shadow);
 }
 
 /* Store section containers */
 .brut-store--hmv {
   border: var(--bd-w) solid var(--bd);
-  box-shadow: 4px 4px 0 var(--color-hmv);
+  box-shadow: var(--shadow);
 }
 
 .brut-store--amazon {
   border: var(--bd-w) solid var(--bd);
-  box-shadow: 4px 4px 0 var(--color-amazon);
+  box-shadow: var(--shadow);
 }
 
 /* Brand headers inside store sections */
