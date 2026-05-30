@@ -4,6 +4,7 @@ const TMDB_API_KEY = import.meta.env.VITE_TMDB_API_KEY as string;
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+const TMDB_IMAGE_BASE_SMALL = "https://image.tmdb.org/t/p/w92";
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
@@ -68,6 +69,9 @@ interface StoreDeal {
 
 const searchForm = document.getElementById("search-form") as HTMLFormElement;
 const searchInput = document.getElementById("search-input") as HTMLInputElement;
+const searchSuggestions = document.getElementById(
+  "search-suggestions"
+) as HTMLUListElement;
 const loadingSpinner = document.getElementById(
   "loading-spinner"
 ) as HTMLDivElement;
@@ -253,7 +257,7 @@ function escapeHtml(str: string): string {
 
 // ─── TMDb API ─────────────────────────────────────────────────────────────────
 
-async function searchMovie(query: string): Promise<TmdbSearchResult | null> {
+async function searchMovies(query: string): Promise<TmdbSearchResult[]> {
   const url =
     `${TMDB_BASE}/search/movie` +
     `?query=${encodeURIComponent(query)}` +
@@ -264,7 +268,7 @@ async function searchMovie(query: string): Promise<TmdbSearchResult | null> {
   if (!res.ok) throw new Error(`TMDb search failed (${res.status})`);
 
   const data = (await res.json()) as TmdbSearchResponse;
-  return data.results[0] ?? null;
+  return data.results;
 }
 
 async function fetchMovieDetails(movieId: number): Promise<TmdbMovieDetails> {
@@ -579,39 +583,55 @@ function renderError(message: string): void {
 
 // ─── Main handler ─────────────────────────────────────────────────────────────
 
-async function handleSearch(query: string): Promise<void> {
+async function renderMovie(movieId: number): Promise<void> {
+  const [details, credits] = await Promise.all([
+    fetchMovieDetails(movieId),
+    fetchMovieCredits(movieId),
+  ]);
+
+  const director = findDirector(credits);
+  renderMovieInfo(details, director);
+
+  renderStoreDeals(HMV_STORE, buildHmvSearchLinks(details.title), details.title);
+  renderStoreDeals(
+    AMAZON_STORE,
+    buildAmazonSearchLinks(details.title),
+    details.title
+  );
+}
+
+// Fetch + render a single movie by id, with loading state and error handling.
+async function loadMovie(movieId: number): Promise<void> {
+  hideSuggestions();
   clearContainers();
   setLoading(true);
-
   try {
-    const topResult = await searchMovie(query);
-    if (topResult === null) {
+    await renderMovie(movieId);
+  } catch (err) {
+    renderError(
+      err instanceof Error ? err.message : "An unexpected error occurred."
+    );
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function handleSearch(query: string): Promise<void> {
+  hideSuggestions();
+  clearContainers();
+  setLoading(true);
+  try {
+    const results = await searchMovies(query);
+    const topResult = results[0];
+    if (topResult === undefined) {
       renderError(`No movies found for "${query}". Try a different title.`);
       return;
     }
-
-    const [details, credits] = await Promise.all([
-      fetchMovieDetails(topResult.id),
-      fetchMovieCredits(topResult.id),
-    ]);
-
-    const director = findDirector(credits);
-    renderMovieInfo(details, director);
-
-    renderStoreDeals(
-      HMV_STORE,
-      buildHmvSearchLinks(details.title),
-      details.title
-    );
-    renderStoreDeals(
-      AMAZON_STORE,
-      buildAmazonSearchLinks(details.title),
-      details.title
-    );
+    await renderMovie(topResult.id);
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "An unexpected error occurred.";
-    renderError(message);
+    renderError(
+      err instanceof Error ? err.message : "An unexpected error occurred."
+    );
   } finally {
     setLoading(false);
   }
@@ -622,4 +642,126 @@ searchForm.addEventListener("submit", (event: SubmitEvent) => {
   const query = searchInput.value.trim();
   if (query.length === 0) return;
   void handleSearch(query);
+});
+
+// ─── Autocomplete ───────────────────────────────────────────────────────────
+
+const MIN_QUERY_LENGTH = 2;
+const DEBOUNCE_MS = 250;
+const MAX_SUGGESTIONS = 8;
+
+let debounceTimer: number | undefined;
+let suggestionSeq = 0;
+let suggestions: TmdbSearchResult[] = [];
+let activeIndex = -1;
+
+function hideSuggestions(): void {
+  searchSuggestions.classList.add("hidden");
+  searchSuggestions.innerHTML = "";
+  searchInput.setAttribute("aria-expanded", "false");
+  suggestions = [];
+  activeIndex = -1;
+}
+
+function renderSuggestions(results: TmdbSearchResult[]): void {
+  suggestions = results;
+  activeIndex = -1;
+
+  if (results.length === 0) {
+    hideSuggestions();
+    return;
+  }
+
+  searchSuggestions.innerHTML = results
+    .map((r, i) => {
+      const year = r.release_date?.split("-")[0] || "—";
+      const poster = r.poster_path
+        ? `<img class="brut-suggestion__poster" src="${TMDB_IMAGE_BASE_SMALL}${r.poster_path}" alt="" />`
+        : `<div class="brut-suggestion__poster"></div>`;
+      return `
+        <li class="brut-suggestion" role="option" data-index="${i}">
+          ${poster}
+          <div class="min-w-0">
+            <div class="brut-suggestion__title truncate">${escapeHtml(
+              r.title
+            )}</div>
+            <div class="brut-suggestion__year">${escapeHtml(year)}</div>
+          </div>
+        </li>`;
+    })
+    .join("");
+
+  searchSuggestions.classList.remove("hidden");
+  searchInput.setAttribute("aria-expanded", "true");
+}
+
+async function fetchSuggestions(query: string): Promise<void> {
+  const seq = ++suggestionSeq;
+  try {
+    const results = await searchMovies(query);
+    if (seq !== suggestionSeq) return; // a newer request superseded this one
+    renderSuggestions(results.slice(0, MAX_SUGGESTIONS));
+  } catch {
+    hideSuggestions();
+  }
+}
+
+function setActive(index: number): void {
+  const items = Array.from(
+    searchSuggestions.querySelectorAll<HTMLElement>(".brut-suggestion")
+  );
+  if (items.length === 0) return;
+  activeIndex = (index + items.length) % items.length;
+  items.forEach((el, i) =>
+    el.classList.toggle("brut-suggestion--active", i === activeIndex)
+  );
+  items[activeIndex].scrollIntoView({ block: "nearest" });
+}
+
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.trim();
+  window.clearTimeout(debounceTimer);
+  if (query.length < MIN_QUERY_LENGTH) {
+    hideSuggestions();
+    return;
+  }
+  debounceTimer = window.setTimeout(() => {
+    void fetchSuggestions(query);
+  }, DEBOUNCE_MS);
+});
+
+searchInput.addEventListener("keydown", (e: KeyboardEvent) => {
+  if (searchSuggestions.classList.contains("hidden")) return;
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    setActive(activeIndex + 1);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    setActive(activeIndex - 1);
+  } else if (e.key === "Enter") {
+    const chosen = suggestions[activeIndex];
+    if (chosen) {
+      e.preventDefault();
+      searchInput.value = chosen.title;
+      void loadMovie(chosen.id);
+    }
+  } else if (e.key === "Escape") {
+    hideSuggestions();
+  }
+});
+
+// mousedown (not click) so selection fires before the input loses focus
+searchSuggestions.addEventListener("mousedown", (e: MouseEvent) => {
+  const li = (e.target as HTMLElement).closest(".brut-suggestion");
+  if (!(li instanceof HTMLElement)) return;
+  e.preventDefault();
+  const chosen = suggestions[Number(li.dataset.index)];
+  if (chosen) {
+    searchInput.value = chosen.title;
+    void loadMovie(chosen.id);
+  }
+});
+
+document.addEventListener("click", (e) => {
+  if (!searchForm.contains(e.target as Node)) hideSuggestions();
 });

@@ -110,6 +110,57 @@ h6 {
   box-shadow: none;
 }
 
+/* Autocomplete dropdown */
+.brut-autocomplete {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin-top: 6px;
+  max-height: 22rem;
+  overflow-y: auto;
+  list-style: none;
+  border: var(--bd-w) solid var(--bd);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+.brut-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  border-bottom: 2px solid var(--bd);
+}
+.brut-suggestion:last-child {
+  border-bottom: none;
+}
+.brut-suggestion:hover,
+.brut-suggestion--active {
+  background: var(--fg);
+  color: var(--bg);
+}
+.brut-suggestion__poster {
+  width: 2.25rem;
+  height: 3.25rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 2px solid var(--bd);
+  background: var(--bg);
+}
+.brut-suggestion__title {
+  font-family: var(--font-primary);
+  font-weight: 900;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+.brut-suggestion__year {
+  font-family: "Courier New", monospace;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
 .brut-btn {
   border: var(--bd-w) solid var(--bd);
   background: var(--fg);

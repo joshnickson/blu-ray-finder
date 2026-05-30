@@ -91,9 +91,18 @@
               placeholder="Search for a movie… e.g. Blade Runner 2049"
               autocomplete="off"
               spellcheck="false"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="search-suggestions"
               class="brut-input w-full pl-9 pr-4 py-3 text-sm"
               style="border-right: none"
             />
+            <ul
+              id="search-suggestions"
+              class="brut-autocomplete hidden"
+              role="listbox"
+            ></ul>
           </div>
           <button
             type="submit"
