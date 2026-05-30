@@ -84,6 +84,15 @@ const hmvDealsContainer = document.getElementById(
 const amazonDealsContainer = document.getElementById(
   "amazon-deals"
 ) as HTMLDivElement;
+const rarewavesDealsContainer = document.getElementById(
+  "rarewaves-deals"
+) as HTMLDivElement;
+const zavviDealsContainer = document.getElementById(
+  "zavvi-deals"
+) as HTMLDivElement;
+const arrowDealsContainer = document.getElementById(
+  "arrow-deals"
+) as HTMLDivElement;
 
 const settingsBtn = document.getElementById(
   "settings-btn"
@@ -238,9 +247,15 @@ function clearContainers(): void {
   movieInfoContainer.innerHTML = "";
   hmvDealsContainer.innerHTML = "";
   amazonDealsContainer.innerHTML = "";
+  rarewavesDealsContainer.innerHTML = "";
+  zavviDealsContainer.innerHTML = "";
+  arrowDealsContainer.innerHTML = "";
   movieInfoContainer.classList.add("hidden");
   hmvDealsContainer.classList.add("hidden");
   amazonDealsContainer.classList.add("hidden");
+  rarewavesDealsContainer.classList.add("hidden");
+  zavviDealsContainer.classList.add("hidden");
+  arrowDealsContainer.classList.add("hidden");
 }
 
 function formatRuntime(minutes: number | null): string {
@@ -295,17 +310,21 @@ function findDirector(credits: TmdbCredits): string {
 
 // ─── Store Search Links ───────────────────────────────────────────────────────
 
-// Neither HMV nor Amazon can be scraped from the browser: HMV serves a
-// Cloudflare 403 to every CORS proxy, and Amazon blocks cross-origin reads
-// while reserving live prices for its server-signed Product Advertising API.
-// So for both stores we generate format-specific deep-links — one click lands
-// the user on a pre-filtered results page where the live prices are shown.
+// None of these retailers can be scraped from the browser: HMV serves a
+// Cloudflare 403 to every CORS proxy, Amazon blocks cross-origin reads while
+// reserving live prices for its server-signed Product Advertising API, and the
+// Shopify (Rarewaves, Arrow Films) and THG (Zavvi) storefronts likewise block
+// cross-origin reads and expose no CORS-friendly price API. So for every store
+// we generate format-specific deep-links — one click lands the user on a
+// pre-filtered results page where the live prices are shown.
 
 interface StoreFormat {
   format: string;
   checkboxId: string;
   hmvFormat: string;
-  amazonKeywords: string;
+  // Keyword suffix appended to the title for plain-text store searches
+  // (Amazon, Rarewaves, Zavvi, Arrow Films).
+  keywords: string;
 }
 
 const STORE_FORMATS: StoreFormat[] = [
@@ -313,25 +332,25 @@ const STORE_FORMATS: StoreFormat[] = [
     format: "4K UHD",
     checkboxId: "fmt-4k",
     hmvFormat: "4K+Ultra+HD+Blu-ray",
-    amazonKeywords: "4K UHD Blu-ray",
+    keywords: "4K UHD Blu-ray",
   },
   {
     format: "Steelbook",
     checkboxId: "fmt-steelbook",
     hmvFormat: "Steelbook",
-    amazonKeywords: "Steelbook Blu-ray",
+    keywords: "Steelbook Blu-ray",
   },
   {
     format: "Blu-ray",
     checkboxId: "fmt-bluray",
     hmvFormat: "Blu-ray",
-    amazonKeywords: "Blu-ray",
+    keywords: "Blu-ray",
   },
   {
     format: "DVD",
     checkboxId: "fmt-dvd",
     hmvFormat: "DVD",
-    amazonKeywords: "DVD",
+    keywords: "DVD",
   },
 ];
 
@@ -355,15 +374,55 @@ function buildHmvSearchLinks(movieTitle: string): StoreDeal[] {
   }));
 }
 
-function buildAmazonSearchLinks(movieTitle: string): StoreDeal[] {
-  return selectedFormats().map(({ format, amazonKeywords }) => ({
+// Builds one format-specific deal per selected format, appending each format's
+// keywords to the title and routing the combined query through `urlFor`. Shared
+// by every plain-text store search (Amazon, Rarewaves, Zavvi, Arrow Films).
+function buildKeywordSearchLinks(
+  movieTitle: string,
+  label: string,
+  urlFor: (query: string) => string
+): StoreDeal[] {
+  return selectedFormats().map(({ format, keywords }) => ({
     title: movieTitle,
     format,
-    price: "Search Amazon",
-    url:
-      `https://www.amazon.co.uk/s?k=` +
-      `${encodeURIComponent(`${movieTitle} ${amazonKeywords}`)}&i=dvd`,
+    price: label,
+    url: urlFor(`${movieTitle} ${keywords}`),
   }));
+}
+
+function buildAmazonSearchLinks(movieTitle: string): StoreDeal[] {
+  return buildKeywordSearchLinks(
+    movieTitle,
+    "Search Amazon",
+    (q) => `https://www.amazon.co.uk/s?k=${encodeURIComponent(q)}&i=dvd`
+  );
+}
+
+function buildRarewavesSearchLinks(movieTitle: string): StoreDeal[] {
+  return buildKeywordSearchLinks(
+    movieTitle,
+    "Search Rarewaves",
+    (q) => `https://www.rarewaves.com/search?q=${encodeURIComponent(q)}`
+  );
+}
+
+// Zavvi (THG) uses a path-based search: spaces become hyphens and the query
+// is suffixed with `.list`.
+function zavviSearchUrl(query: string): string {
+  const slug = query.trim().replace(/\s+/g, "-");
+  return `https://www.zavvi.com/search/${encodeURIComponent(slug)}.list`;
+}
+
+function buildZavviSearchLinks(movieTitle: string): StoreDeal[] {
+  return buildKeywordSearchLinks(movieTitle, "Search Zavvi", zavviSearchUrl);
+}
+
+function buildArrowSearchLinks(movieTitle: string): StoreDeal[] {
+  return buildKeywordSearchLinks(
+    movieTitle,
+    "Search Arrow",
+    (q) => `https://www.arrowfilms.com/search?q=${encodeURIComponent(q)}`
+  );
 }
 
 // ─── Rendering ────────────────────────────────────────────────────────────────
@@ -480,7 +539,7 @@ const HMV_STORE: StoreConfig = {
     `https://hmv.com/search?searchTerms=${encodeURIComponent(t)}`,
   brandHeaderClass: "brut-brand-header--hmv",
   dealLinkClass: "brut-deal-link brut-deal-link--hmv",
-  arrowColor: "#cc0000",
+  arrowColor: "ee4e9b",
 };
 
 const AMAZON_STORE: StoreConfig = {
@@ -491,6 +550,35 @@ const AMAZON_STORE: StoreConfig = {
   brandHeaderClass: "brut-brand-header--amazon",
   dealLinkClass: "brut-deal-link brut-deal-link--amazon",
   arrowColor: "#ff9900",
+};
+
+const RAREWAVES_STORE: StoreConfig = {
+  name: "Rarewaves",
+  container: rarewavesDealsContainer,
+  fallbackUrl: (t) =>
+    `https://www.rarewaves.com/search?q=${encodeURIComponent(t)}`,
+  brandHeaderClass: "brut-brand-header--rarewaves",
+  dealLinkClass: "brut-deal-link brut-deal-link--rarewaves",
+  arrowColor: "var(--color-rarewaves)",
+};
+
+const ZAVVI_STORE: StoreConfig = {
+  name: "Zavvi",
+  container: zavviDealsContainer,
+  fallbackUrl: (t) => zavviSearchUrl(t),
+  brandHeaderClass: "brut-brand-header--zavvi",
+  dealLinkClass: "brut-deal-link brut-deal-link--zavvi",
+  arrowColor: "var(--color-zavvi)",
+};
+
+const ARROW_STORE: StoreConfig = {
+  name: "Arrow Films",
+  container: arrowDealsContainer,
+  fallbackUrl: (t) =>
+    `https://www.arrowfilms.com/search?q=${encodeURIComponent(t)}`,
+  brandHeaderClass: "brut-brand-header--arrow",
+  dealLinkClass: "brut-deal-link brut-deal-link--arrow",
+  arrowColor: "var(--color-arrow)",
 };
 
 function renderStoreDeals(
@@ -596,10 +684,29 @@ async function renderMovie(movieId: number): Promise<void> {
   const director = findDirector(credits);
   renderMovieInfo(details, director);
 
-  renderStoreDeals(HMV_STORE, buildHmvSearchLinks(details.title), details.title);
+  renderStoreDeals(
+    HMV_STORE,
+    buildHmvSearchLinks(details.title),
+    details.title
+  );
   renderStoreDeals(
     AMAZON_STORE,
     buildAmazonSearchLinks(details.title),
+    details.title
+  );
+  renderStoreDeals(
+    RAREWAVES_STORE,
+    buildRarewavesSearchLinks(details.title),
+    details.title
+  );
+  renderStoreDeals(
+    ZAVVI_STORE,
+    buildZavviSearchLinks(details.title),
+    details.title
+  );
+  renderStoreDeals(
+    ARROW_STORE,
+    buildArrowSearchLinks(details.title),
     details.title
   );
 }

@@ -294,6 +294,30 @@ h6 {
   box-shadow: var(--shadow);
 }
 
+.brut-deal-link--rarewaves {
+  box-shadow: var(--shadow-s);
+}
+.brut-deal-link--rarewaves:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow);
+}
+
+.brut-deal-link--zavvi {
+  box-shadow: var(--shadow-s);
+}
+.brut-deal-link--zavvi:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow);
+}
+
+.brut-deal-link--arrow {
+  box-shadow: var(--shadow-s);
+}
+.brut-deal-link--arrow:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow);
+}
+
 /* Store section containers */
 .brut-store--hmv {
   border: var(--bd-w) solid var(--bd);
@@ -301,6 +325,21 @@ h6 {
 }
 
 .brut-store--amazon {
+  border: var(--bd-w) solid var(--bd);
+  box-shadow: var(--shadow);
+}
+
+.brut-store--rarewaves {
+  border: var(--bd-w) solid var(--bd);
+  box-shadow: var(--shadow);
+}
+
+.brut-store--zavvi {
+  border: var(--bd-w) solid var(--bd);
+  box-shadow: var(--shadow);
+}
+
+.brut-store--arrow {
   border: var(--bd-w) solid var(--bd);
   box-shadow: var(--shadow);
 }
@@ -315,6 +354,24 @@ h6 {
 .brut-brand-header--amazon {
   background: var(--color-amazon);
   border-bottom: 3px solid var(--color-amazon);
+  color: var(--color-white);
+}
+
+.brut-brand-header--rarewaves {
+  background: var(--color-rarewaves);
+  border-bottom: var(--bd-w) solid var(--color-rarewaves);
+  color: var(--color-white);
+}
+
+.brut-brand-header--zavvi {
+  background: var(--color-zavvi);
+  border-bottom: var(--bd-w) solid var(--color-zavvi);
+  color: var(--color-white);
+}
+
+.brut-brand-header--arrow {
+  background: var(--color-arrow);
+  border-bottom: var(--bd-w) solid var(--color-arrow);
   color: var(--color-white);
 }
 

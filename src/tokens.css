@@ -5,28 +5,36 @@
 :root {
   /* Canvas */
   --color-light-bg: #f4efe6;
-  --color-dark-bg:  #111111;
+  --color-dark-bg: #111111;
 
   /* Ink */
   --color-light-ink: #111111;
-  --color-dark-ink:  #f4efe6;
+  --color-dark-ink: #f4efe6;
 
   /* White (used on coloured badge/header backgrounds) */
   --color-white: #ffffff;
 
   /* Format badges */
-  --color-badge-4k:        #5500cc;
-  --color-badge-bluray:    #0044cc;
+  --color-badge-4k: #5500cc;
+  --color-badge-bluray: #0044cc;
   --color-badge-steelbook: #cc8800;
-  --color-badge-dvd:       #444444;
-  --color-badge-physical:  #006600;
+  --color-badge-dvd: #444444;
+  --color-badge-physical: #006600;
 
   /* Store: HMV */
-  --color-hmv:        #ed0677;
+  --color-hmv: #ee4e9b;
 
   /* Store: Amazon */
-  --color-amazon:     #ff9900;
-  --color-amazon-bg:  #232f3e;
+  --color-amazon: #232f3e;
+
+  /* Store: Rarewaves */
+  --color-rarewaves: #0d8b8b;
+
+  /* Store: Zavvi */
+  --color-zavvi: #6c2bd9;
+
+  /* Store: Arrow Films */
+  --color-arrow: #c1121f;
 
   /* Rating fill (shares Amazon orange) */
   --color-rating: var(--color-amazon);
