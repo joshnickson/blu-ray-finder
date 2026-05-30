@@ -39,8 +39,8 @@
   --bg: var(--color-light-bg);
   --fg: var(--color-light-ink);
   --bd: var(--color-light-ink);
-  --shadow: 4px 4px 0 var(--color-light-ink);
-  --shadow-s: 2px 2px 0 var(--color-light-ink);
+  --shadow: 4px 4px 0 #000000;
+  --shadow-s: 2px 2px 0 #000000;
   --bd-w: 3px;
   --font-primary: "GrillagesBold", "Arial Black", Arial, sans-serif;
   --font-secondary: "GrillagesThin", Arial, sans-serif;
@@ -50,8 +50,8 @@ html.dark {
   --bg: var(--color-dark-bg);
   --fg: var(--color-dark-ink);
   --bd: var(--color-dark-ink);
-  --shadow: 4px 4px 0 var(--color-dark-ink);
-  --shadow-s: 2px 2px 0 var(--color-dark-ink);
+  --shadow: 4px 4px 0 #ffffff;
+  --shadow-s: 2px 2px 0 #ffffff;
 }
 
 /* ─── Base ───────────────────────────────────────────────────────────────────── */
