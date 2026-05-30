@@ -419,8 +419,8 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
             ? `<div class="flex flex-wrap gap-1.5">${genresHtml}</div>`
             : ""
         }
-        <p class="text-sm leading-relaxed line-clamp-4"
-           style="color: var(--fg); opacity: 0.8; font-family: Georgia, serif; font-weight: normal;"
+        <p class="brut-prose text-sm leading-relaxed line-clamp-4"
+           style="color: var(--fg); opacity: 0.8; font-weight: normal;"
         >${safeOverview}</p>
         <div class="grid grid-cols-2 gap-4 text-sm">
           <div>
