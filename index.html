@@ -15,6 +15,14 @@
       href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Montserrat:wght@400;700;900&family=Roboto:wght@400;700;900&family=Roboto+Condensed:wght@400;700;900&family=EB+Garamond:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Hide page until styles + theme are applied (prevents FOUC). This
+         lives inline so it takes effect on the very first paint, before the
+         bundled stylesheet has loaded. Revealed by main.ts once CSS is in. -->
+    <style>
+      html:not(.theme-ready) {
+        visibility: hidden;
+      }
+    </style>
     <!-- Apply saved theme + fonts before first paint to prevent FOUC -->
     <script>
       (function () {
@@ -53,7 +61,10 @@
             "--font-secondary",
             FONT_STACKS[s.fontSecondary]
           );
-        root.classList.add("theme-ready");
+        // Safety net: if main.ts fails to load, never leave the page hidden.
+        setTimeout(function () {
+          root.classList.add("theme-ready");
+        }, 2000);
       })();
     </script>
   </head>

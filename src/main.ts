@@ -224,6 +224,10 @@ fontSecondaryEl.addEventListener("change", () => {
 
 applyAllSettings(loadSettings());
 
+// Reveal the page now that styles (this module's CSS import) and theme are
+// applied. The inline <head> guard keeps it hidden until this runs.
+document.documentElement.classList.add("theme-ready");
+
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
 function setLoading(active: boolean): void {

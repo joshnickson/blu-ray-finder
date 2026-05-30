@@ -4,9 +4,11 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hide body until inline script has applied theme + fonts, then reveal. */
-body { visibility: hidden; }
-html.theme-ready body { visibility: visible; }
+/* FOUC guard lives inline in <head> (html:not(.theme-ready){visibility:hidden})
+   so it applies on first paint; main.ts adds .theme-ready once styles load. */
+html.theme-ready {
+  visibility: visible;
+}
 
 /* ─── Grillages font ─────────────────────────────────────────────────────────── */
 
