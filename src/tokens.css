@@ -1,0 +1,33 @@
+/* ─── Design tokens ──────────────────────────────────────────────────────────
+   Edit colours here. Everything else in style.css references these names.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Canvas */
+  --color-light-bg: #f4efe6;
+  --color-dark-bg:  #111111;
+
+  /* Ink */
+  --color-light-ink: #111111;
+  --color-dark-ink:  #f4efe6;
+
+  /* White (used on coloured badge/header backgrounds) */
+  --color-white: #ffffff;
+
+  /* Format badges */
+  --color-badge-4k:        #5500cc;
+  --color-badge-bluray:    #0044cc;
+  --color-badge-steelbook: #cc8800;
+  --color-badge-dvd:       #444444;
+  --color-badge-physical:  #006600;
+
+  /* Store: HMV */
+  --color-hmv:        #ed0677;
+
+  /* Store: Amazon */
+  --color-amazon:     #ff9900;
+  --color-amazon-bg:  #232f3e;
+
+  /* Rating fill (shares Amazon orange) */
+  --color-rating: var(--color-amazon);
+}
