@@ -198,7 +198,6 @@ body {
 }
 
 .brut-deal-link--hmv {
-  border-color: var(--color-hmv);
   box-shadow: 2px 2px 0 var(--color-hmv);
 }
 .brut-deal-link--hmv:hover {
@@ -207,11 +206,21 @@ body {
 }
 
 .brut-deal-link--amazon {
-  border-color: var(--color-amazon);
   box-shadow: 2px 2px 0 var(--color-amazon);
 }
 .brut-deal-link--amazon:hover {
   transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--color-amazon);
+}
+
+/* Store section containers */
+.brut-store--hmv {
+  border: var(--bd-w) solid var(--bd);
+  box-shadow: 4px 4px 0 var(--color-hmv);
+}
+
+.brut-store--amazon {
+  border: var(--bd-w) solid var(--bd);
   box-shadow: 4px 4px 0 var(--color-amazon);
 }
 
