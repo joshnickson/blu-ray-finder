@@ -123,22 +123,70 @@ const FONT_STACKS: Record<string, string> = {
   Georgia: "Georgia, serif",
 };
 
+// ─── Store formats ────────────────────────────────────────────────────────────
+
+interface StoreFormat {
+  format: string;
+  checkboxId: string;
+  hmvFormat: string;
+  keywords: string;
+}
+
+const STORE_FORMATS: StoreFormat[] = [
+  {
+    format: "4K UHD",
+    checkboxId: "fmt-4k",
+    hmvFormat: "4K+Ultra+HD+Blu-ray",
+    keywords: "4K UHD Blu-ray",
+  },
+  {
+    format: "Steelbook",
+    checkboxId: "fmt-steelbook",
+    hmvFormat: "Steelbook",
+    keywords: "Steelbook Blu-ray",
+  },
+  {
+    format: "Blu-ray",
+    checkboxId: "fmt-bluray",
+    hmvFormat: "Blu-ray",
+    keywords: "Blu-ray",
+  },
+  {
+    format: "DVD",
+    checkboxId: "fmt-dvd",
+    hmvFormat: "DVD",
+    keywords: "DVD",
+  },
+];
+
 // ─── Settings persistence ─────────────────────────────────────────────────────
 
-type Settings = { dark: boolean; fontPrimary: string; fontSecondary: string };
+type Settings = {
+  dark: boolean;
+  fontPrimary: string;
+  fontSecondary: string;
+  formats: string[];
+};
+
+const ALL_FORMATS = STORE_FORMATS.map((f) => f.format);
 
 function loadSettings(): Settings {
-  try {
-    const raw = localStorage.getItem("bf-settings");
-    if (raw) return JSON.parse(raw) as Settings;
-  } catch {
-    /* ignore */
-  }
-  return {
+  const defaults: Settings = {
     dark: window.matchMedia("(prefers-color-scheme: dark)").matches,
     fontPrimary: "GrillagesBold",
     fontSecondary: "GrillagesThin",
+    formats: ALL_FORMATS,
   };
+  try {
+    const raw = localStorage.getItem("bf-settings");
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Settings>;
+      return { ...defaults, ...parsed };
+    }
+  } catch {
+    /* ignore */
+  }
+  return defaults;
 }
 
 function saveSettings(s: Settings): void {
@@ -169,6 +217,10 @@ function applyAllSettings(s: Settings): void {
   applyFont("secondary", s.fontSecondary);
   fontPrimaryEl.value = s.fontPrimary;
   fontSecondaryEl.value = s.fontSecondary;
+  for (const { format, checkboxId } of STORE_FORMATS) {
+    const el = document.getElementById(checkboxId);
+    if (el instanceof HTMLInputElement) el.checked = s.formats.includes(format);
+  }
 }
 
 // ─── Settings modal ───────────────────────────────────────────────────────────
@@ -297,42 +349,6 @@ function findDirector(credits: TmdbCredits): string {
 // cross-origin reads and expose no CORS-friendly price API. So for every store
 // we generate format-specific deep-links — one click lands the user on a
 // pre-filtered results page where the live prices are shown.
-
-interface StoreFormat {
-  format: string;
-  checkboxId: string;
-  hmvFormat: string;
-  // Keyword suffix appended to the title for plain-text store searches
-  // (Amazon, Rarewaves, Zavvi, Arrow Films).
-  keywords: string;
-}
-
-const STORE_FORMATS: StoreFormat[] = [
-  {
-    format: "4K UHD",
-    checkboxId: "fmt-4k",
-    hmvFormat: "4K+Ultra+HD+Blu-ray",
-    keywords: "4K UHD Blu-ray",
-  },
-  {
-    format: "Steelbook",
-    checkboxId: "fmt-steelbook",
-    hmvFormat: "Steelbook",
-    keywords: "Steelbook Blu-ray",
-  },
-  {
-    format: "Blu-ray",
-    checkboxId: "fmt-bluray",
-    hmvFormat: "Blu-ray",
-    keywords: "Blu-ray",
-  },
-  {
-    format: "DVD",
-    checkboxId: "fmt-dvd",
-    hmvFormat: "DVD",
-    keywords: "DVD",
-  },
-];
 
 function selectedFormats(): StoreFormat[] {
   return STORE_FORMATS.filter(({ checkboxId }) => {
@@ -601,9 +617,15 @@ storeLinksContainer.addEventListener("click", (e) => {
   if (btn?.dataset.format) openAllForFormat(btn.dataset.format);
 });
 
-// Re-render links live when the format selection changes.
-for (const id of ["fmt-4k", "fmt-steelbook", "fmt-bluray", "fmt-dvd"]) {
-  document.getElementById(id)?.addEventListener("change", () => {
+// Re-render links live and persist when the format selection changes.
+for (const { checkboxId } of STORE_FORMATS) {
+  document.getElementById(checkboxId)?.addEventListener("change", () => {
+    const s = loadSettings();
+    s.formats = STORE_FORMATS.filter(({ checkboxId: id }) => {
+      const el = document.getElementById(id);
+      return el instanceof HTMLInputElement && el.checked;
+    }).map(({ format }) => format);
+    saveSettings(s);
     if (currentMovieTitle) renderStoreLinks(currentMovieTitle);
   });
 }
