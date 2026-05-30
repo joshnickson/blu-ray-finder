@@ -15,6 +15,46 @@
       href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Montserrat:wght@400;700;900&family=Roboto:wght@400;700;900&family=Roboto+Condensed:wght@400;700;900&family=EB+Garamond:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Apply saved theme + fonts before first paint to prevent FOUC -->
+    <script>
+      (function () {
+        var FONT_STACKS = {
+          GrillagesExtrabold:
+            "'GrillagesExtrabold', 'Arial Black', Arial, sans-serif",
+          GrillagesBold: "'GrillagesBold', 'Arial Black', Arial, sans-serif",
+          GrillagesThin: "'GrillagesThin', Arial, sans-serif",
+          Lato: "'Lato', 'Arial Black', Arial, sans-serif",
+          Montserrat: "'Montserrat', 'Arial Black', Arial, sans-serif",
+          Roboto: "'Roboto', Arial, sans-serif",
+          Futura: "'Futura', 'Century Gothic', 'Trebuchet MS', sans-serif",
+          "Times New Roman": "'Times New Roman', Times, serif",
+          Garamond: "'EB Garamond', Garamond, Georgia, serif",
+          Georgia: "Georgia, serif",
+        };
+        var s;
+        try {
+          s = JSON.parse(localStorage.getItem("bf-settings"));
+        } catch (e) {
+          /* ignore */
+        }
+        if (!s) {
+          s = {
+            dark: window.matchMedia("(prefers-color-scheme: dark)").matches,
+            fontPrimary: "GrillagesBold",
+            fontSecondary: "GrillagesThin",
+          };
+        }
+        var root = document.documentElement;
+        if (s.dark) root.classList.add("dark");
+        if (FONT_STACKS[s.fontPrimary])
+          root.style.setProperty("--font-primary", FONT_STACKS[s.fontPrimary]);
+        if (FONT_STACKS[s.fontSecondary])
+          root.style.setProperty(
+            "--font-secondary",
+            FONT_STACKS[s.fontSecondary]
+          );
+      })();
+    </script>
   </head>
   <body>
     <!-- Header -->
@@ -72,6 +112,8 @@
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
                 class="h-4 w-4"
                 fill="none"
                 viewBox="0 0 24 24"
