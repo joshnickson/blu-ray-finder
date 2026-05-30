@@ -68,33 +68,58 @@ interface StoreDeal {
 
 const searchForm = document.getElementById("search-form") as HTMLFormElement;
 const searchInput = document.getElementById("search-input") as HTMLInputElement;
-const loadingSpinner = document.getElementById("loading-spinner") as HTMLDivElement;
-const movieInfoContainer = document.getElementById("movie-info") as HTMLDivElement;
-const hmvDealsContainer = document.getElementById("hmv-deals") as HTMLDivElement;
-const amazonDealsContainer = document.getElementById("amazon-deals") as HTMLDivElement;
+const loadingSpinner = document.getElementById(
+  "loading-spinner"
+) as HTMLDivElement;
+const movieInfoContainer = document.getElementById(
+  "movie-info"
+) as HTMLDivElement;
+const hmvDealsContainer = document.getElementById(
+  "hmv-deals"
+) as HTMLDivElement;
+const amazonDealsContainer = document.getElementById(
+  "amazon-deals"
+) as HTMLDivElement;
 
-const settingsBtn    = document.getElementById("settings-btn")    as HTMLButtonElement;
-const settingsModal  = document.getElementById("settings-modal")  as HTMLDivElement;
-const settingsClose  = document.getElementById("settings-close")  as HTMLButtonElement;
-const themeLightBtn  = document.getElementById("theme-light")     as HTMLButtonElement;
-const themeDarkBtn   = document.getElementById("theme-dark")      as HTMLButtonElement;
-const fontPrimaryEl  = document.getElementById("font-primary")    as HTMLSelectElement;
-const fontSecondaryEl= document.getElementById("font-secondary")  as HTMLSelectElement;
-const fontPrimaryPreview   = document.getElementById("font-primary-preview")   as HTMLParagraphElement;
-const fontSecondaryPreview = document.getElementById("font-secondary-preview") as HTMLParagraphElement;
+const settingsBtn = document.getElementById(
+  "settings-btn"
+) as HTMLButtonElement;
+const settingsModal = document.getElementById(
+  "settings-modal"
+) as HTMLDivElement;
+const settingsClose = document.getElementById(
+  "settings-close"
+) as HTMLButtonElement;
+const themeLightBtn = document.getElementById(
+  "theme-light"
+) as HTMLButtonElement;
+const themeDarkBtn = document.getElementById("theme-dark") as HTMLButtonElement;
+const fontPrimaryEl = document.getElementById(
+  "font-primary"
+) as HTMLSelectElement;
+const fontSecondaryEl = document.getElementById(
+  "font-secondary"
+) as HTMLSelectElement;
+const fontPrimaryPreview = document.getElementById(
+  "font-primary-preview"
+) as HTMLParagraphElement;
+const fontSecondaryPreview = document.getElementById(
+  "font-secondary-preview"
+) as HTMLParagraphElement;
 
 // ─── Font stacks ──────────────────────────────────────────────────────────────
 
 const FONT_STACKS: Record<string, string> = {
-  "GrillagesBold":    "'GrillagesBold', 'Arial Black', Arial, sans-serif",
-  "GrillagesThin":    "'GrillagesThin', Arial, sans-serif",
-  "Lato":             "'Lato', 'Arial Black', Arial, sans-serif",
-  "Montserrat":       "'Montserrat', 'Arial Black', Arial, sans-serif",
-  "Roboto":           "'Roboto', Arial, sans-serif",
-  "Futura":           "'Futura', 'Century Gothic', 'Trebuchet MS', sans-serif",
-  "Times New Roman":  "'Times New Roman', Times, serif",
-  "Garamond":         "'EB Garamond', Garamond, Georgia, serif",
-  "Georgia":          "Georgia, serif",
+  GrillagesExtrabold: "GrillagesExtrabold', 'Arial Black', Arial, sans-serif",
+  GrillagesBold: "'GrillagesBold', 'Arial Black', Arial, sans-serif",
+  GrillagesThin: "'GrillagesThin', Arial, sans-serif",
+  Lato: "'Lato', 'Arial Black', Arial, sans-serif",
+  Montserrat: "'Montserrat', 'Arial Black', Arial, sans-serif",
+  Roboto: "'Roboto', Arial, sans-serif",
+  Futura: "'Futura', 'Century Gothic', 'Trebuchet MS', sans-serif",
+  "Times New Roman": "'Times New Roman', Times, serif",
+  Garamond: "'EB Garamond', Garamond, Georgia, serif",
+  Georgia: "Georgia, serif",
 };
 
 // ─── Settings persistence ─────────────────────────────────────────────────────
@@ -105,7 +130,9 @@ function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem("bf-settings");
     if (raw) return JSON.parse(raw) as Settings;
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return {
     dark: window.matchMedia("(prefers-color-scheme: dark)").matches,
     fontPrimary: "GrillagesBold",
@@ -122,7 +149,7 @@ function saveSettings(s: Settings): void {
 function applyTheme(dark: boolean): void {
   document.documentElement.classList.toggle("dark", dark);
   themeLightBtn.classList.toggle("brut-toggle--active", !dark);
-  themeDarkBtn.classList.toggle("brut-toggle--active",   dark);
+  themeDarkBtn.classList.toggle("brut-toggle--active", dark);
 }
 
 function applyFont(role: "primary" | "secondary", name: string): void {
@@ -130,7 +157,8 @@ function applyFont(role: "primary" | "secondary", name: string): void {
   const varName = role === "primary" ? "--font-primary" : "--font-secondary";
   document.documentElement.style.setProperty(varName, stack);
 
-  const preview = role === "primary" ? fontPrimaryPreview : fontSecondaryPreview;
+  const preview =
+    role === "primary" ? fontPrimaryPreview : fontSecondaryPreview;
   preview.style.fontFamily = stack;
 }
 
@@ -138,14 +166,18 @@ function applyAllSettings(s: Settings): void {
   applyTheme(s.dark);
   applyFont("primary", s.fontPrimary);
   applyFont("secondary", s.fontSecondary);
-  fontPrimaryEl.value   = s.fontPrimary;
+  fontPrimaryEl.value = s.fontPrimary;
   fontSecondaryEl.value = s.fontSecondary;
 }
 
 // ─── Settings modal ───────────────────────────────────────────────────────────
 
-function openSettings(): void  { settingsModal.classList.remove("hidden"); }
-function closeSettings(): void { settingsModal.classList.add("hidden"); }
+function openSettings(): void {
+  settingsModal.classList.remove("hidden");
+}
+function closeSettings(): void {
+  settingsModal.classList.add("hidden");
+}
 
 settingsBtn.addEventListener("click", openSettings);
 settingsClose.addEventListener("click", closeSettings);
@@ -287,7 +319,12 @@ const STORE_FORMATS: StoreFormat[] = [
     hmvFormat: "Blu-ray",
     amazonKeywords: "Blu-ray",
   },
-  { format: "DVD", checkboxId: "fmt-dvd", hmvFormat: "DVD", amazonKeywords: "DVD" },
+  {
+    format: "DVD",
+    checkboxId: "fmt-dvd",
+    hmvFormat: "DVD",
+    amazonKeywords: "DVD",
+  },
 ];
 
 function selectedFormats(): StoreFormat[] {
@@ -304,7 +341,9 @@ function buildHmvSearchLinks(movieTitle: string): StoreDeal[] {
     price: "Search HMV",
     url:
       `https://hmv.com/search?searchtext=${encodeURIComponent(movieTitle)}` +
-      `&searchcategory=&categories=format&format=${encodeURIComponent(hmvFormat)}`,
+      `&searchcategory=&categories=format&format=${encodeURIComponent(
+        hmvFormat
+      )}`,
   }));
 }
 
@@ -322,13 +361,12 @@ function buildAmazonSearchLinks(movieTitle: string): StoreDeal[] {
 // ─── Rendering ────────────────────────────────────────────────────────────────
 
 const FORMAT_BADGE: Record<string, string> = {
-  "4K UHD":   "brut-badge brut-badge--4k",
-  "Blu-ray":  "brut-badge brut-badge--bluray",
-  DVD:        "brut-badge brut-badge--dvd",
-  Steelbook:  "brut-badge brut-badge--steelbook",
-  Physical:   "brut-badge brut-badge--physical",
+  "4K UHD": "brut-badge brut-badge--4k",
+  "Blu-ray": "brut-badge brut-badge--bluray",
+  DVD: "brut-badge brut-badge--dvd",
+  Steelbook: "brut-badge brut-badge--steelbook",
+  Physical: "brut-badge brut-badge--physical",
 };
-
 
 function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   const safeTitle = escapeHtml(details.title);
@@ -376,7 +414,11 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
           <h2 class="text-2xl font-black uppercase tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h2>
           <p class="brut-label mt-1">${year}</p>
         </div>
-        ${genresHtml ? `<div class="flex flex-wrap gap-1.5">${genresHtml}</div>` : ""}
+        ${
+          genresHtml
+            ? `<div class="flex flex-wrap gap-1.5">${genresHtml}</div>`
+            : ""
+        }
         <p class="text-sm leading-relaxed line-clamp-4"
            style="color: var(--fg); opacity: 0.8; font-family: Georgia, serif; font-weight: normal;"
         >${safeOverview}</p>
@@ -387,7 +429,9 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
           </div>
           <div>
             <span class="brut-label block mb-1">Runtime</span>
-            <span class="font-black text-sm" style="color: var(--fg); font-family: 'Courier New', monospace;">${formatRuntime(details.runtime)}</span>
+            <span class="font-black text-sm" style="color: var(--fg); font-family: 'Courier New', monospace;">${formatRuntime(
+              details.runtime
+            )}</span>
           </div>
           <div>
             <span class="brut-label block mb-1">Rating</span>
@@ -395,7 +439,9 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
               <div class="flex-1 brut-rating-track max-w-24">
                 <div class="brut-rating-fill" style="width:${ratingPct}%"></div>
               </div>
-              <span class="font-black text-xs" style="color: var(--fg); font-family: 'Courier New', monospace;">${details.vote_average.toFixed(1)}</span>
+              <span class="font-black text-xs" style="color: var(--fg); font-family: 'Courier New', monospace;">${details.vote_average.toFixed(
+                1
+              )}</span>
             </div>
           </div>
           <div>
@@ -444,12 +490,15 @@ function renderStoreDeals(
   deals: StoreDeal[],
   movieTitle: string
 ): void {
-  const { container, name, brandHeaderClass, dealLinkClass, arrowColor } = store;
+  const { container, name, brandHeaderClass, dealLinkClass, arrowColor } =
+    store;
   const safeTitle = escapeHtml(movieTitle);
 
   const brandHeader = `
     <div class="flex items-center gap-4 px-6 py-4 ${brandHeaderClass}">
-      <h3 class="text-xl font-black uppercase tracking-widest">${escapeHtml(name)}</h3>
+      <h3 class="text-xl font-black uppercase tracking-widest">${escapeHtml(
+        name
+      )}</h3>
       <p class="text-xs font-black uppercase tracking-widest opacity-70">Physical Media Search</p>
     </div>
   `;
@@ -484,7 +533,9 @@ function renderStoreDeals(
           class="${dealLinkClass}"
         >
           <div class="flex items-center gap-3 min-w-0">
-            <span class="${badgeClass} flex-shrink-0">${escapeHtml(deal.format)}</span>
+            <span class="${badgeClass} flex-shrink-0">${escapeHtml(
+        deal.format
+      )}</span>
             <span class="text-sm font-bold truncate uppercase" style="color: var(--fg);">
               ${escapeHtml(deal.title)}
             </span>
@@ -501,11 +552,15 @@ function renderStoreDeals(
   container.innerHTML = `
     ${brandHeader}
     <div class="px-6 pt-4 pb-1">
-      <p class="brut-label">${deals.length} format${deals.length === 1 ? "" : "s"} · ${safeTitle}</p>
+      <p class="brut-label">${deals.length} format${
+    deals.length === 1 ? "" : "s"
+  } · ${safeTitle}</p>
     </div>
     <div class="px-6 pb-6 pt-3 flex flex-col gap-2">${cardsHtml}</div>
     <div class="px-6 pb-4" style="border-top: 2px solid var(--bd); margin-top: 0; padding-top: 0.75rem;">
-      <p class="brut-label text-center">Each link opens a pre-filtered ${escapeHtml(name)} search · Live prices shown on ${escapeHtml(name)}</p>
+      <p class="brut-label text-center">Each link opens a pre-filtered ${escapeHtml(
+        name
+      )} search · Live prices shown on ${escapeHtml(name)}</p>
     </div>
   `;
 
@@ -516,7 +571,9 @@ function renderError(message: string): void {
   movieInfoContainer.innerHTML = `
     <div class="flex flex-col items-center gap-4 py-12 px-6 text-center">
       <span class="text-5xl font-black select-none" style="color: #cc0000;">!</span>
-      <p class="text-sm font-bold uppercase tracking-wide" style="color: #cc0000;">${escapeHtml(message)}</p>
+      <p class="text-sm font-bold uppercase tracking-wide" style="color: #cc0000;">${escapeHtml(
+        message
+      )}</p>
     </div>
   `;
   movieInfoContainer.classList.remove("hidden");
@@ -543,8 +600,16 @@ async function handleSearch(query: string): Promise<void> {
     const director = findDirector(credits);
     renderMovieInfo(details, director);
 
-    renderStoreDeals(HMV_STORE, buildHmvSearchLinks(details.title), details.title);
-    renderStoreDeals(AMAZON_STORE, buildAmazonSearchLinks(details.title), details.title);
+    renderStoreDeals(
+      HMV_STORE,
+      buildHmvSearchLinks(details.title),
+      details.title
+    );
+    renderStoreDeals(
+      AMAZON_STORE,
+      buildAmazonSearchLinks(details.title),
+      details.title
+    );
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "An unexpected error occurred.";
