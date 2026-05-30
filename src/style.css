@@ -5,12 +5,14 @@
 /* ─── Theme variables ────────────────────────────────────────────────────────── */
 
 :root {
-  --bg:       #f4efe6;
-  --fg:       #111111;
-  --bd:       #111111;
-  --shadow:   4px 4px 0 #111111;
-  --shadow-s: 2px 2px 0 #111111;
-  --bd-w:     3px;
+  --bg:             #f4efe6;
+  --fg:             #111111;
+  --bd:             #111111;
+  --shadow:         4px 4px 0 #111111;
+  --shadow-s:       2px 2px 0 #111111;
+  --bd-w:           3px;
+  --font-primary:   'Lato', 'Arial Black', Arial, sans-serif;
+  --font-secondary: 'Roboto', Arial, sans-serif;
 }
 
 html.dark {
@@ -26,12 +28,12 @@ html.dark {
 body {
   background-color: var(--bg);
   color: var(--fg);
-  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-family: var(--font-secondary);
   transition: background-color 0.1s, color 0.1s;
 }
 
-h1, h2 {
-  font-family: 'Lato', 'Arial Black', Arial, sans-serif;
+h1, h2, h3 {
+  font-family: var(--font-primary);
 }
 
 /* ─── Brutalist utilities ────────────────────────────────────────────────────── */
@@ -181,3 +183,77 @@ h1, h2 {
   background: var(--bg);
 }
 .brut-rating-fill { height: 100%; background: #ff9900; }
+
+/* Select */
+.brut-select {
+  width: 100%;
+  border: var(--bd-w) solid var(--bd);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23111'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2rem;
+}
+html.dark .brut-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23f4efe6'/%3E%3C/svg%3E");
+}
+.brut-select:focus { box-shadow: var(--shadow-s); }
+
+/* Settings modal */
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+}
+.settings-backdrop.hidden { display: none; }
+
+.settings-card {
+  width: 100%;
+  max-width: 22rem;
+  margin: 1rem;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem 1rem;
+  border-bottom: var(--bd-w) solid var(--bd);
+}
+
+.settings-section {
+  padding: 1.1rem 1.25rem;
+  border-bottom: 2px solid var(--bd);
+}
+.settings-section:last-child { border-bottom: none; }
+
+.settings-font-preview {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--fg);
+  opacity: 0.7;
+}
+
+/* Active theme button state */
+.brut-toggle--active {
+  background: var(--fg);
+  color: var(--bg);
+}

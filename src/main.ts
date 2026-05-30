@@ -72,22 +72,119 @@ const loadingSpinner = document.getElementById("loading-spinner") as HTMLDivElem
 const movieInfoContainer = document.getElementById("movie-info") as HTMLDivElement;
 const hmvDealsContainer = document.getElementById("hmv-deals") as HTMLDivElement;
 const amazonDealsContainer = document.getElementById("amazon-deals") as HTMLDivElement;
-const themeToggle = document.getElementById("theme-toggle") as HTMLButtonElement;
 
-// ─── Theme toggle ─────────────────────────────────────────────────────────────
+const settingsBtn    = document.getElementById("settings-btn")    as HTMLButtonElement;
+const settingsModal  = document.getElementById("settings-modal")  as HTMLDivElement;
+const settingsClose  = document.getElementById("settings-close")  as HTMLButtonElement;
+const themeLightBtn  = document.getElementById("theme-light")     as HTMLButtonElement;
+const themeDarkBtn   = document.getElementById("theme-dark")      as HTMLButtonElement;
+const fontPrimaryEl  = document.getElementById("font-primary")    as HTMLSelectElement;
+const fontSecondaryEl= document.getElementById("font-secondary")  as HTMLSelectElement;
+const fontPrimaryPreview   = document.getElementById("font-primary-preview")   as HTMLParagraphElement;
+const fontSecondaryPreview = document.getElementById("font-secondary-preview") as HTMLParagraphElement;
+
+// ─── Font stacks ──────────────────────────────────────────────────────────────
+
+const FONT_STACKS: Record<string, string> = {
+  "Lato":             "'Lato', 'Arial Black', Arial, sans-serif",
+  "Montserrat":       "'Montserrat', 'Arial Black', Arial, sans-serif",
+  "Roboto":           "'Roboto', Arial, sans-serif",
+  "Futura":           "'Futura', 'Century Gothic', 'Trebuchet MS', sans-serif",
+  "Times New Roman":  "'Times New Roman', Times, serif",
+  "Garamond":         "'EB Garamond', Garamond, Georgia, serif",
+  "Georgia":          "Georgia, serif",
+};
+
+// ─── Settings persistence ─────────────────────────────────────────────────────
+
+type Settings = { dark: boolean; fontPrimary: string; fontSecondary: string };
+
+function loadSettings(): Settings {
+  try {
+    const raw = localStorage.getItem("bf-settings");
+    if (raw) return JSON.parse(raw) as Settings;
+  } catch { /* ignore */ }
+  return {
+    dark: window.matchMedia("(prefers-color-scheme: dark)").matches,
+    fontPrimary: "Lato",
+    fontSecondary: "Roboto",
+  };
+}
+
+function saveSettings(s: Settings): void {
+  localStorage.setItem("bf-settings", JSON.stringify(s));
+}
+
+// ─── Apply settings ───────────────────────────────────────────────────────────
 
 function applyTheme(dark: boolean): void {
   document.documentElement.classList.toggle("dark", dark);
-  themeToggle.textContent = dark ? "Light Mode" : "Dark Mode";
+  themeLightBtn.classList.toggle("brut-toggle--active", !dark);
+  themeDarkBtn.classList.toggle("brut-toggle--active",   dark);
 }
 
-if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-  applyTheme(true);
+function applyFont(role: "primary" | "secondary", name: string): void {
+  const stack = FONT_STACKS[name] ?? FONT_STACKS["Lato"];
+  const varName = role === "primary" ? "--font-primary" : "--font-secondary";
+  document.documentElement.style.setProperty(varName, stack);
+
+  const preview = role === "primary" ? fontPrimaryPreview : fontSecondaryPreview;
+  preview.style.fontFamily = stack;
 }
 
-themeToggle.addEventListener("click", () => {
-  applyTheme(!document.documentElement.classList.contains("dark"));
+function applyAllSettings(s: Settings): void {
+  applyTheme(s.dark);
+  applyFont("primary", s.fontPrimary);
+  applyFont("secondary", s.fontSecondary);
+  fontPrimaryEl.value   = s.fontPrimary;
+  fontSecondaryEl.value = s.fontSecondary;
+}
+
+// ─── Settings modal ───────────────────────────────────────────────────────────
+
+function openSettings(): void  { settingsModal.classList.remove("hidden"); }
+function closeSettings(): void { settingsModal.classList.add("hidden"); }
+
+settingsBtn.addEventListener("click", openSettings);
+settingsClose.addEventListener("click", closeSettings);
+settingsModal.addEventListener("click", (e) => {
+  if (e.target === settingsModal) closeSettings();
 });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeSettings();
+});
+
+themeLightBtn.addEventListener("click", () => {
+  const s = loadSettings();
+  s.dark = false;
+  saveSettings(s);
+  applyTheme(false);
+});
+
+themeDarkBtn.addEventListener("click", () => {
+  const s = loadSettings();
+  s.dark = true;
+  saveSettings(s);
+  applyTheme(true);
+});
+
+fontPrimaryEl.addEventListener("change", () => {
+  const s = loadSettings();
+  s.fontPrimary = fontPrimaryEl.value;
+  saveSettings(s);
+  applyFont("primary", fontPrimaryEl.value);
+});
+
+fontSecondaryEl.addEventListener("change", () => {
+  const s = loadSettings();
+  s.fontSecondary = fontSecondaryEl.value;
+  saveSettings(s);
+  applyFont("secondary", fontSecondaryEl.value);
+});
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+
+applyAllSettings(loadSettings());
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
 

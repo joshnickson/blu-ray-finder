@@ -4,37 +4,63 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blu-ray Finder</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💿</text></svg>" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💿</text></svg>"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Roboto+Condensed:wght@400;700;900&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Montserrat:wght@400;700;900&family=Roboto:wght@400;700;900&family=Roboto+Condensed:wght@400;700;900&family=EB+Garamond:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-
     <!-- Header -->
-    <header style="border-bottom: 3px solid var(--bd); background: var(--bg);">
-      <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+    <header style="border-bottom: 3px solid var(--bd); background: var(--bg)">
+      <div
+        class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-4"
+      >
         <div class="flex items-center gap-3">
           <span class="text-3xl select-none leading-none">💿</span>
           <div>
-            <h1 class="text-4xl font-black uppercase tracking-widest leading-none" style="color: var(--fg); font-family: 'Lato', sans-serif;">Blu-ray Finder</h1>
+            <h1
+              class="text-4xl font-black uppercase tracking-widest leading-none"
+              style="color: var(--fg)"
+            >
+              Blu-ray Finder
+            </h1>
             <p class="brut-label mt-1">Physical media · HMV &amp; Amazon</p>
           </div>
         </div>
-        <button id="theme-toggle" class="brut-toggle shrink-0">Dark Mode</button>
+        <button id="settings-btn" class="brut-toggle shrink-0">Settings</button>
       </div>
     </header>
 
     <!-- Main content -->
     <main class="max-w-3xl mx-auto px-4 py-8 flex flex-col gap-6">
-
       <!-- Search form -->
       <section>
         <form id="search-form" class="flex" novalidate>
           <div class="relative flex-1">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none select-none" style="color: var(--fg); opacity: 0.4;">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+            <span
+              class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none select-none"
+              style="color: var(--fg); opacity: 0.4"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="3"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
+                />
               </svg>
             </span>
             <input
@@ -44,10 +70,13 @@
               autocomplete="off"
               spellcheck="false"
               class="brut-input w-full pl-9 pr-4 py-3 text-sm"
-              style="border-right: none;"
+              style="border-right: none"
             />
           </div>
-          <button type="submit" class="brut-btn px-6 py-3 text-sm whitespace-nowrap">
+          <button
+            type="submit"
+            class="brut-btn px-6 py-3 text-sm whitespace-nowrap"
+          >
             Search
           </button>
         </form>
@@ -56,26 +85,67 @@
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 px-1">
           <span class="brut-label">Formats</span>
           <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="fmt-4k" checked class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg);" />
-            <span class="text-xs font-black uppercase tracking-wide" style="color: var(--fg);">4K UHD</span>
+            <input
+              type="checkbox"
+              id="fmt-4k"
+              checked
+              class="w-3.5 h-3.5 cursor-pointer"
+              style="accent-color: var(--fg)"
+            />
+            <span
+              class="text-xs font-black uppercase tracking-wide"
+              style="color: var(--fg)"
+              >4K UHD</span
+            >
           </label>
           <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="fmt-bluray" checked class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg);" />
-            <span class="text-xs font-black uppercase tracking-wide" style="color: var(--fg);">Blu-ray</span>
+            <input
+              type="checkbox"
+              id="fmt-bluray"
+              checked
+              class="w-3.5 h-3.5 cursor-pointer"
+              style="accent-color: var(--fg)"
+            />
+            <span
+              class="text-xs font-black uppercase tracking-wide"
+              style="color: var(--fg)"
+              >Blu-ray</span
+            >
           </label>
           <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="fmt-steelbook" class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg);" />
-            <span class="text-xs font-black uppercase tracking-wide" style="color: var(--fg);">Steelbook</span>
+            <input
+              type="checkbox"
+              id="fmt-steelbook"
+              class="w-3.5 h-3.5 cursor-pointer"
+              style="accent-color: var(--fg)"
+            />
+            <span
+              class="text-xs font-black uppercase tracking-wide"
+              style="color: var(--fg)"
+              >Steelbook</span
+            >
           </label>
           <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="fmt-dvd" class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg);" />
-            <span class="text-xs font-black uppercase tracking-wide" style="color: var(--fg);">DVD</span>
+            <input
+              type="checkbox"
+              id="fmt-dvd"
+              class="w-3.5 h-3.5 cursor-pointer"
+              style="accent-color: var(--fg)"
+            />
+            <span
+              class="text-xs font-black uppercase tracking-wide"
+              style="color: var(--fg)"
+              >DVD</span
+            >
           </label>
         </div>
       </section>
 
       <!-- Loading spinner -->
-      <div id="loading-spinner" class="hidden flex flex-col items-center gap-4 py-12">
+      <div
+        id="loading-spinner"
+        class="hidden flex flex-col items-center gap-4 py-12"
+      >
         <div class="brut-spinner"></div>
         <p class="brut-label">Fetching movie data…</p>
       </div>
@@ -92,7 +162,7 @@
         id="hmv-deals"
         class="hidden overflow-hidden"
         aria-label="HMV physical media deals"
-        style="border: 3px solid #cc0000; box-shadow: 4px 4px 0 #cc0000;"
+        style="border: 3px solid #cc0000; box-shadow: 4px 4px 0 #cc0000"
       ></section>
 
       <!-- Amazon deals -->
@@ -101,13 +171,68 @@
         class="hidden brut-card overflow-hidden"
         aria-label="Amazon physical media deals"
       ></section>
-
     </main>
 
     <!-- Footer -->
-    <footer class="max-w-3xl mx-auto px-4 py-6 text-center" style="border-top: 3px solid var(--bd); margin-top: 1rem;">
-      <p class="brut-label">Powered by TMDb · Not affiliated with HMV or Amazon</p>
+    <footer
+      class="max-w-3xl mx-auto px-4 py-6 text-center"
+      style="border-top: 3px solid var(--bd); margin-top: 1rem"
+    >
+      <p class="brut-label">
+        Powered by TMDb · Not affiliated with HMV or Amazon
+      </p>
     </footer>
+
+    <!-- Settings modal -->
+    <div id="settings-modal" class="settings-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="settings-card brut-card">
+
+        <div class="settings-header">
+          <h2 class="text-base font-black uppercase tracking-widest" style="color: var(--fg);">Settings</h2>
+          <button id="settings-close" class="brut-toggle" aria-label="Close settings">✕</button>
+        </div>
+
+        <!-- Theme -->
+        <div class="settings-section">
+          <p class="brut-label mb-3">Theme</p>
+          <div class="flex gap-2">
+            <button id="theme-light" class="brut-toggle flex-1">Light</button>
+            <button id="theme-dark"  class="brut-toggle flex-1">Dark</button>
+          </div>
+        </div>
+
+        <!-- Primary font -->
+        <div class="settings-section">
+          <p class="brut-label mb-3">Primary Font — headings</p>
+          <select id="font-primary" class="brut-select">
+            <option value="Lato">Lato</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Futura">Futura</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Garamond">Garamond</option>
+            <option value="Georgia">Georgia</option>
+          </select>
+          <p id="font-primary-preview" class="settings-font-preview">The quick brown fox jumps over the lazy dog</p>
+        </div>
+
+        <!-- Secondary font -->
+        <div class="settings-section">
+          <p class="brut-label mb-3">Secondary Font — body</p>
+          <select id="font-secondary" class="brut-select">
+            <option value="Lato">Lato</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Roboto" selected>Roboto</option>
+            <option value="Futura">Futura</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Garamond">Garamond</option>
+            <option value="Georgia">Georgia</option>
+          </select>
+          <p id="font-secondary-preview" class="settings-font-preview">The quick brown fox jumps over the lazy dog</p>
+        </div>
+
+      </div>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
