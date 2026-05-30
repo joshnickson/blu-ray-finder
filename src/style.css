@@ -478,3 +478,55 @@ html.dark .brut-select {
   background: var(--fg);
   color: var(--bg);
 }
+
+/* Condensed store links */
+.store-link-openall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: var(--bd-w) solid var(--bd);
+}
+.store-link-openall .brut-label {
+  margin-right: 0.25rem;
+}
+
+.store-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 2px solid var(--bd);
+}
+.store-link-row:last-child {
+  border-bottom: none;
+}
+
+.store-link-row__name {
+  font-family: var(--font-primary);
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+}
+
+.store-link-row__links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.store-link {
+  text-decoration: none;
+  transition: transform 0.08s;
+}
+.store-link:hover {
+  transform: translate(-1px, -1px);
+}
+.store-link .brut-badge {
+  cursor: pointer;
+}

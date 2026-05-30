@@ -78,20 +78,8 @@ const loadingSpinner = document.getElementById(
 const movieInfoContainer = document.getElementById(
   "movie-info"
 ) as HTMLDivElement;
-const hmvDealsContainer = document.getElementById(
-  "hmv-deals"
-) as HTMLDivElement;
-const amazonDealsContainer = document.getElementById(
-  "amazon-deals"
-) as HTMLDivElement;
-const rarewavesDealsContainer = document.getElementById(
-  "rarewaves-deals"
-) as HTMLDivElement;
-const zavviDealsContainer = document.getElementById(
-  "zavvi-deals"
-) as HTMLDivElement;
-const arrowDealsContainer = document.getElementById(
-  "arrow-deals"
+const storeLinksContainer = document.getElementById(
+  "store-links"
 ) as HTMLDivElement;
 
 const settingsBtn = document.getElementById(
@@ -245,17 +233,9 @@ function setLoading(active: boolean): void {
 
 function clearContainers(): void {
   movieInfoContainer.innerHTML = "";
-  hmvDealsContainer.innerHTML = "";
-  amazonDealsContainer.innerHTML = "";
-  rarewavesDealsContainer.innerHTML = "";
-  zavviDealsContainer.innerHTML = "";
-  arrowDealsContainer.innerHTML = "";
+  storeLinksContainer.innerHTML = "";
   movieInfoContainer.classList.add("hidden");
-  hmvDealsContainer.classList.add("hidden");
-  amazonDealsContainer.classList.add("hidden");
-  rarewavesDealsContainer.classList.add("hidden");
-  zavviDealsContainer.classList.add("hidden");
-  arrowDealsContainer.classList.add("hidden");
+  storeLinksContainer.classList.add("hidden");
 }
 
 function formatRuntime(minutes: number | null): string {
@@ -523,135 +503,110 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   movieInfoContainer.classList.remove("hidden");
 }
 
-interface StoreConfig {
+// Every store builds a list of format-specific search links for a title.
+const STORE_SEARCHES: {
   name: string;
-  container: HTMLDivElement;
-  fallbackUrl: (movieTitle: string) => string;
-  brandHeaderClass: string;
-  dealLinkClass: string;
-  arrowColor: string;
+  build: (title: string) => StoreDeal[];
+}[] = [
+  { name: "HMV", build: buildHmvSearchLinks },
+  { name: "Amazon", build: buildAmazonSearchLinks },
+  { name: "Rarewaves", build: buildRarewavesSearchLinks },
+  { name: "Zavvi", build: buildZavviSearchLinks },
+  { name: "Arrow Films", build: buildArrowSearchLinks },
+];
+
+// The movie whose links are currently shown, so format toggles and "open all"
+// actions can rebuild/replay the links without another TMDb round-trip.
+let currentMovieTitle: string | null = null;
+
+// Open a search tab at every store for a single format.
+function openAllForFormat(format: string): void {
+  if (!currentMovieTitle) return;
+  for (const { build } of STORE_SEARCHES) {
+    const deal = build(currentMovieTitle).find((d) => d.format === format);
+    if (deal) window.open(deal.url, "_blank", "noopener");
+  }
 }
 
-const HMV_STORE: StoreConfig = {
-  name: "HMV",
-  container: hmvDealsContainer,
-  fallbackUrl: (t) =>
-    `https://hmv.com/search?searchTerms=${encodeURIComponent(t)}`,
-  brandHeaderClass: "brut-brand-header--hmv",
-  dealLinkClass: "brut-deal-link brut-deal-link--hmv",
-  arrowColor: "ee4e9b",
-};
+// Condensed store links: one row per store with a colour-coded badge link per
+// selected format, plus an "open all" control per format above the list.
+function renderStoreLinks(movieTitle: string): void {
+  currentMovieTitle = movieTitle;
+  const formats = selectedFormats();
 
-const AMAZON_STORE: StoreConfig = {
-  name: "Amazon",
-  container: amazonDealsContainer,
-  fallbackUrl: (t) =>
-    `https://www.amazon.co.uk/s?k=${encodeURIComponent(t)}&i=dvd`,
-  brandHeaderClass: "brut-brand-header--amazon",
-  dealLinkClass: "brut-deal-link brut-deal-link--amazon",
-  arrowColor: "#ff9900",
-};
-
-const RAREWAVES_STORE: StoreConfig = {
-  name: "Rarewaves",
-  container: rarewavesDealsContainer,
-  fallbackUrl: (t) =>
-    `https://www.rarewaves.com/search?q=${encodeURIComponent(t)}`,
-  brandHeaderClass: "brut-brand-header--rarewaves",
-  dealLinkClass: "brut-deal-link brut-deal-link--rarewaves",
-  arrowColor: "var(--color-rarewaves)",
-};
-
-const ZAVVI_STORE: StoreConfig = {
-  name: "Zavvi",
-  container: zavviDealsContainer,
-  fallbackUrl: (t) => zavviSearchUrl(t),
-  brandHeaderClass: "brut-brand-header--zavvi",
-  dealLinkClass: "brut-deal-link brut-deal-link--zavvi",
-  arrowColor: "var(--color-zavvi)",
-};
-
-const ARROW_STORE: StoreConfig = {
-  name: "Arrow Films",
-  container: arrowDealsContainer,
-  fallbackUrl: (t) =>
-    `https://www.arrowfilms.com/search?q=${encodeURIComponent(t)}`,
-  brandHeaderClass: "brut-brand-header--arrow",
-  dealLinkClass: "brut-deal-link brut-deal-link--arrow",
-  arrowColor: "var(--color-arrow)",
-};
-
-function renderStoreDeals(
-  store: StoreConfig,
-  deals: StoreDeal[],
-  movieTitle: string
-): void {
-  const { container, name, brandHeaderClass, dealLinkClass, arrowColor } =
-    store;
-  const safeTitle = escapeHtml(movieTitle);
-
-  const brandHeader = `
-    <div class="flex items-center justify-between gap-4 px-6 py-3 ${brandHeaderClass}">
-      <h3 class="text-xl font-black tracking-widest">${escapeHtml(name)}</h3>
-      <p class="text-xs font-black tracking-widest opacity-70">Physical Media Search</p>
-    </div>
-  `;
-
-  if (deals.length === 0) {
-    container.innerHTML = `
-      ${brandHeader}
-      <div class="flex flex-col items-center gap-3 py-8 px-6 text-center">
-        <p class="text-sm font-black tracking-wide" style="color: var(--fg);">
-          No formats selected.
-        </p>
-        <a
-          href="${store.fallbackUrl(movieTitle)}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="brut-btn px-4 py-2 text-xs"
-        >Search ${escapeHtml(name)} directly ↗</a>
-      </div>
+  if (formats.length === 0) {
+    storeLinksContainer.innerHTML = `
+      <p class="px-6 py-5 text-sm font-black tracking-wide" style="color: var(--fg);">
+        No formats selected.
+      </p>
     `;
-    container.classList.remove("hidden");
+    storeLinksContainer.classList.remove("hidden");
     return;
   }
 
-  const cardsHtml = deals
-    .map((deal) => {
-      const badgeClass = FORMAT_BADGE[deal.format] ?? FORMAT_BADGE["Physical"];
-      return `
-        <a
-          href="${deal.url}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="${dealLinkClass}"
-        >
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="${badgeClass} flex-shrink-0">${escapeHtml(
-        deal.format
-      )}</span>
-            <span class="text-sm font-bold truncate" style="color: var(--fg);">
-              ${escapeHtml(deal.title)}
-            </span>
-          </div>
-          <span class="text-xs font-black tracking-wide whitespace-nowrap flex-shrink-0"
-                style="color: ${arrowColor};">
-            ${escapeHtml(deal.price)} →
-          </span>
-        </a>
-      `;
-    })
+  const openAllHtml = formats
+    .map(
+      ({ format }) => `
+        <button
+          type="button"
+          class="brut-btn px-3 py-1.5 text-xs open-all-btn"
+          data-format="${escapeHtml(format)}"
+        >Open all ${escapeHtml(format)} ↗</button>
+      `
+    )
     .join("");
 
-  container.innerHTML = `
-    <div class="flex items-center justify-between gap-4 px-6 py-3 ${brandHeaderClass}">
-      <h3 class="text-xl font-black tracking-widest">${escapeHtml(name)}</h3>
-      <p class="text-xs font-black tracking-widest opacity-70">${deals.length} format${deals.length === 1 ? "" : "s"} · ${safeTitle}</p>
+  const rowsHtml = STORE_SEARCHES.map(({ name, build }) => {
+    const linksHtml = build(movieTitle)
+      .map((deal) => {
+        const badgeClass =
+          FORMAT_BADGE[deal.format] ?? FORMAT_BADGE["Physical"];
+        return `
+          <a
+            href="${deal.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="store-link"
+            title="${escapeHtml(`${name} — ${deal.format}`)}"
+          ><span class="${badgeClass}">${escapeHtml(deal.format)}</span></a>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="store-link-row">
+        <span class="store-link-row__name">${escapeHtml(name)}</span>
+        <span class="store-link-row__links">${linksHtml}</span>
+      </div>
+    `;
+  }).join("");
+
+  storeLinksContainer.innerHTML = `
+    <div class="px-6 py-5">
+      <div class="store-link-openall">
+        <span class="brut-label">Open all stores</span>
+        ${openAllHtml}
+      </div>
+      <div class="flex flex-col gap-2">${rowsHtml}</div>
     </div>
-    <div class="px-6 py-3 flex flex-col gap-2">${cardsHtml}</div>
   `;
 
-  container.classList.remove("hidden");
+  storeLinksContainer.classList.remove("hidden");
+}
+
+// Open-all buttons live inside the dynamically rendered container, so delegate.
+storeLinksContainer.addEventListener("click", (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
+    ".open-all-btn"
+  );
+  if (btn?.dataset.format) openAllForFormat(btn.dataset.format);
+});
+
+// Re-render links live when the format selection changes.
+for (const id of ["fmt-4k", "fmt-steelbook", "fmt-bluray", "fmt-dvd"]) {
+  document.getElementById(id)?.addEventListener("change", () => {
+    if (currentMovieTitle) renderStoreLinks(currentMovieTitle);
+  });
 }
 
 function renderError(message: string): void {
@@ -677,31 +632,7 @@ async function renderMovie(movieId: number): Promise<void> {
   const director = findDirector(credits);
   renderMovieInfo(details, director);
 
-  renderStoreDeals(
-    HMV_STORE,
-    buildHmvSearchLinks(details.title),
-    details.title
-  );
-  renderStoreDeals(
-    AMAZON_STORE,
-    buildAmazonSearchLinks(details.title),
-    details.title
-  );
-  renderStoreDeals(
-    RAREWAVES_STORE,
-    buildRarewavesSearchLinks(details.title),
-    details.title
-  );
-  renderStoreDeals(
-    ZAVVI_STORE,
-    buildZavviSearchLinks(details.title),
-    details.title
-  );
-  renderStoreDeals(
-    ARROW_STORE,
-    buildArrowSearchLinks(details.title),
-    details.title
-  );
+  renderStoreLinks(details.title);
 }
 
 // Fetch + render a single movie by id, with loading state and error handling.
