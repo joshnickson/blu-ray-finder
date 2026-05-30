@@ -26,7 +26,7 @@
           <span class="text-3xl select-none leading-none">💿</span>
           <div>
             <h1
-              class="text-4xl font-black uppercase tracking-widest leading-none"
+              class="text-5xl font-black uppercase tracking-widest leading-none"
               style="color: var(--fg)"
             >
               Blu-ray Finder
@@ -184,12 +184,28 @@
     </footer>
 
     <!-- Settings modal -->
-    <div id="settings-modal" class="settings-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div
+      id="settings-modal"
+      class="settings-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Settings"
+    >
       <div class="settings-card brut-card">
-
         <div class="settings-header">
-          <h2 class="text-base font-black uppercase tracking-widest" style="color: var(--fg);">Settings</h2>
-          <button id="settings-close" class="brut-toggle" aria-label="Close settings">✕</button>
+          <h2
+            class="text-base font-black uppercase tracking-widest"
+            style="color: var(--fg)"
+          >
+            Settings
+          </h2>
+          <button
+            id="settings-close"
+            class="brut-toggle"
+            aria-label="Close settings"
+          >
+            ✕
+          </button>
         </div>
 
         <!-- Theme -->
@@ -197,7 +213,7 @@
           <p class="brut-label mb-3">Theme</p>
           <div class="flex gap-2">
             <button id="theme-light" class="brut-toggle flex-1">Light</button>
-            <button id="theme-dark"  class="brut-toggle flex-1">Dark</button>
+            <button id="theme-dark" class="brut-toggle flex-1">Dark</button>
           </div>
         </div>
 
@@ -205,6 +221,8 @@
         <div class="settings-section">
           <p class="brut-label mb-3">Primary Font — headings</p>
           <select id="font-primary" class="brut-select">
+            <option value="GrillagesBold" selected>Grillages Bold</option>
+            <option value="GrillagesThin">Grillages Thin</option>
             <option value="Lato">Lato</option>
             <option value="Montserrat">Montserrat</option>
             <option value="Roboto">Roboto</option>
@@ -213,24 +231,29 @@
             <option value="Garamond">Garamond</option>
             <option value="Georgia">Georgia</option>
           </select>
-          <p id="font-primary-preview" class="settings-font-preview">The quick brown fox jumps over the lazy dog</p>
+          <p id="font-primary-preview" class="settings-font-preview">
+            The quick brown fox jumps over the lazy dog
+          </p>
         </div>
 
         <!-- Secondary font -->
         <div class="settings-section">
           <p class="brut-label mb-3">Secondary Font — body</p>
           <select id="font-secondary" class="brut-select">
+            <option value="GrillagesThin" selected>Grillages Thin</option>
+            <option value="GrillagesBold">Grillages Bold</option>
             <option value="Lato">Lato</option>
             <option value="Montserrat">Montserrat</option>
-            <option value="Roboto" selected>Roboto</option>
+            <option value="Roboto">Roboto</option>
             <option value="Futura">Futura</option>
             <option value="Times New Roman">Times New Roman</option>
             <option value="Garamond">Garamond</option>
             <option value="Georgia">Georgia</option>
           </select>
-          <p id="font-secondary-preview" class="settings-font-preview">The quick brown fox jumps over the lazy dog</p>
+          <p id="font-secondary-preview" class="settings-font-preview">
+            The quick brown fox jumps over the lazy dog
+          </p>
         </div>
-
       </div>
     </div>
 

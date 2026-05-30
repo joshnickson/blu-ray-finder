@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Grillages font ─────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: 'GrillagesBold';
+  src: url('/fonts/GrillagesBold.otf') format('opentype'),
+       url('/fonts/GrillagesBold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'GrillagesThin';
+  src: url('/fonts/GrillagesThin.otf') format('opentype'),
+       url('/fonts/GrillagesThin.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ─── Theme variables ────────────────────────────────────────────────────────── */
 
 :root {
@@ -11,8 +31,8 @@
   --shadow:         4px 4px 0 #111111;
   --shadow-s:       2px 2px 0 #111111;
   --bd-w:           3px;
-  --font-primary:   'Lato', 'Arial Black', Arial, sans-serif;
-  --font-secondary: 'Roboto', Arial, sans-serif;
+  --font-primary:   'GrillagesBold', 'Arial Black', Arial, sans-serif;
+  --font-secondary: 'GrillagesThin', Arial, sans-serif;
 }
 
 html.dark {

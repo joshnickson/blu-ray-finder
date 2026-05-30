@@ -86,6 +86,8 @@ const fontSecondaryPreview = document.getElementById("font-secondary-preview") a
 // ─── Font stacks ──────────────────────────────────────────────────────────────
 
 const FONT_STACKS: Record<string, string> = {
+  "GrillagesBold":    "'GrillagesBold', 'Arial Black', Arial, sans-serif",
+  "GrillagesThin":    "'GrillagesThin', Arial, sans-serif",
   "Lato":             "'Lato', 'Arial Black', Arial, sans-serif",
   "Montserrat":       "'Montserrat', 'Arial Black', Arial, sans-serif",
   "Roboto":           "'Roboto', Arial, sans-serif",
@@ -106,8 +108,8 @@ function loadSettings(): Settings {
   } catch { /* ignore */ }
   return {
     dark: window.matchMedia("(prefers-color-scheme: dark)").matches,
-    fontPrimary: "Lato",
-    fontSecondary: "Roboto",
+    fontPrimary: "GrillagesBold",
+    fontSecondary: "GrillagesThin",
   };
 }
 
