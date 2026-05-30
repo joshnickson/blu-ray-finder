@@ -230,9 +230,6 @@ const FORMAT_BADGE: Record<string, string> = {
   Physical:   "brut-badge brut-badge--physical",
 };
 
-const HMV_LOGO = `<img src="/assets/hmv-logo.svg" alt="HMV" width="80" height="30" style="display:inline-block;">`;
-
-const AMAZON_LOGO = `<img src="/assets/amazon-logo.svg" alt="Amazon" width="120" height="38" style="display:inline-block;">`;
 
 function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   const safeTitle = escapeHtml(details.title);
@@ -320,7 +317,6 @@ interface StoreConfig {
   fallbackUrl: (movieTitle: string) => string;
   brandHeaderClass: string;
   dealLinkClass: string;
-  logoHtml: string;
   arrowColor: string;
 }
 
@@ -331,7 +327,6 @@ const HMV_STORE: StoreConfig = {
     `https://hmv.com/search?searchTerms=${encodeURIComponent(t)}`,
   brandHeaderClass: "brut-brand-header--hmv",
   dealLinkClass: "brut-deal-link brut-deal-link--hmv",
-  logoHtml: HMV_LOGO,
   arrowColor: "#cc0000",
 };
 
@@ -342,7 +337,6 @@ const AMAZON_STORE: StoreConfig = {
     `https://www.amazon.co.uk/s?k=${encodeURIComponent(t)}&i=dvd`,
   brandHeaderClass: "brut-brand-header--amazon",
   dealLinkClass: "brut-deal-link brut-deal-link--amazon",
-  logoHtml: AMAZON_LOGO,
   arrowColor: "#ff9900",
 };
 
@@ -351,12 +345,12 @@ function renderStoreDeals(
   deals: StoreDeal[],
   movieTitle: string
 ): void {
-  const { container, name, brandHeaderClass, dealLinkClass, logoHtml, arrowColor } = store;
+  const { container, name, brandHeaderClass, dealLinkClass, arrowColor } = store;
   const safeTitle = escapeHtml(movieTitle);
 
   const brandHeader = `
     <div class="flex items-center gap-4 px-6 py-4 ${brandHeaderClass}">
-      ${logoHtml}
+      <h3 class="text-xl font-black uppercase tracking-widest">${escapeHtml(name)}</h3>
       <p class="text-xs font-black uppercase tracking-widest opacity-70">Physical Media Search</p>
     </div>
   `;
