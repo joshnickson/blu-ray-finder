@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 50" width="160" height="50" role="img" aria-label="Amazon">
+  <!-- amazon wordmark in white -->
+  <text
+    x="4" y="30"
+    fill="#ffffff"
+    font-family="'Amazon Ember', 'Arial', Helvetica, sans-serif"
+    font-weight="bold"
+    font-size="30"
+    letter-spacing="-0.5"
+  >amazon</text>
+  <!-- Orange smile arrow — from under 'a' to under 'z', curving down -->
+  <path
+    d="M 8 37 Q 78 52 148 37"
+    stroke="#FF9900"
+    stroke-width="3"
+    fill="none"
+    stroke-linecap="round"
+  />
+  <!-- Arrowhead pointing right at end of smile -->
+  <path
+    d="M 141 33 L 150 37 L 143 42"
+    stroke="#FF9900"
+    stroke-width="3"
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

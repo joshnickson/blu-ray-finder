@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 46" width="120" height="46" role="img" aria-label="HMV">
+  <!-- Red background panel -->
+  <rect width="120" height="46" fill="#DA291C" rx="0"/>
+  <!-- HMV wordmark — lowercase, bold, white, tightly tracked -->
+  <text
+    x="60" y="33"
+    text-anchor="middle"
+    fill="#ffffff"
+    font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+    font-weight="900"
+    font-size="26"
+    letter-spacing="2"
+  >hmv</text>
+</svg>

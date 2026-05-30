@@ -230,24 +230,9 @@ const FORMAT_BADGE: Record<string, string> = {
   Physical:   "brut-badge brut-badge--physical",
 };
 
-// HMV logo SVG
-const HMV_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 30" width="80" height="30" role="img" aria-label="HMV">
-  <rect width="80" height="30" fill="#ffffff" rx="0"/>
-  <rect width="80" height="30" fill="#cc0000"/>
-  <text x="40" y="22" text-anchor="middle" fill="white"
-        font-family="'Arial Black', Arial, sans-serif"
-        font-weight="900" font-size="20" letter-spacing="3">hmv</text>
-</svg>`;
+const HMV_LOGO = `<img src="/assets/hmv-logo.svg" alt="HMV" width="80" height="30" style="display:inline-block;">`;
 
-// Amazon logo SVG — wordmark + orange smile arrow
-const AMAZON_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 42" width="130" height="42" role="img" aria-label="Amazon">
-  <text x="0" y="28" fill="white"
-        font-family="Arial, Helvetica, sans-serif"
-        font-weight="bold" font-size="28" letter-spacing="-0.5">amazon</text>
-  <path d="M 9 35 C 35 46 85 46 117 35"
-        stroke="#ff9900" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-  <path d="M 111 31 L 119 35 L 112 39" fill="#ff9900"/>
-</svg>`;
+const AMAZON_LOGO = `<img src="/assets/amazon-logo.svg" alt="Amazon" width="120" height="38" style="display:inline-block;">`;
 
 function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   const safeTitle = escapeHtml(details.title);
