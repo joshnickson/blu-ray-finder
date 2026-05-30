@@ -395,7 +395,7 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
          href="https://www.imdb.com/title/${details.imdb_id}/"
          target="_blank"
          rel="noopener noreferrer"
-         class="text-xs font-black uppercase tracking-wide underline"
+         class="text-xs font-black tracking-wide underline"
          style="color: #ff9900;"
        >IMDb ↗</a>`
     : `<span class="brut-label">N/A</span>`;
@@ -411,7 +411,7 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
       ${posterHtml}
       <div class="flex flex-col gap-4 min-w-0">
         <div style="border-bottom: 3px solid var(--bd); padding-bottom: 0.75rem;">
-          <h2 class="text-2xl font-black uppercase tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h2>
+          <h2 class="text-2xl font-black tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h2>
           <p class="brut-label mt-1">${year}</p>
         </div>
         ${
@@ -425,7 +425,7 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
         <div class="grid grid-cols-2 gap-4 text-sm">
           <div>
             <span class="brut-label block mb-1">Director</span>
-            <span class="font-black text-sm uppercase" style="color: var(--fg);">${safeDirector}</span>
+            <span class="font-black text-sm" style="color: var(--fg);">${safeDirector}</span>
           </div>
           <div>
             <span class="brut-label block mb-1">Runtime</span>
@@ -496,10 +496,8 @@ function renderStoreDeals(
 
   const brandHeader = `
     <div class="flex items-center gap-4 px-6 py-4 ${brandHeaderClass}">
-      <h3 class="text-xl font-black uppercase tracking-widest">${escapeHtml(
-        name
-      )}</h3>
-      <p class="text-xs font-black uppercase tracking-widest opacity-70">Physical Media Search</p>
+      <h3 class="text-xl font-black tracking-widest">${escapeHtml(name)}</h3>
+      <p class="text-xs font-black tracking-widest opacity-70">Physical Media Search</p>
     </div>
   `;
 
@@ -507,7 +505,7 @@ function renderStoreDeals(
     container.innerHTML = `
       ${brandHeader}
       <div class="flex flex-col items-center gap-3 py-8 px-6 text-center">
-        <p class="text-sm font-black uppercase tracking-wide" style="color: var(--fg);">
+        <p class="text-sm font-black tracking-wide" style="color: var(--fg);">
           No formats selected.
         </p>
         <a
@@ -536,11 +534,11 @@ function renderStoreDeals(
             <span class="${badgeClass} flex-shrink-0">${escapeHtml(
         deal.format
       )}</span>
-            <span class="text-sm font-bold truncate uppercase" style="color: var(--fg);">
+            <span class="text-sm font-bold truncate" style="color: var(--fg);">
               ${escapeHtml(deal.title)}
             </span>
           </div>
-          <span class="text-xs font-black uppercase tracking-wide whitespace-nowrap flex-shrink-0"
+          <span class="text-xs font-black tracking-wide whitespace-nowrap flex-shrink-0"
                 style="color: ${arrowColor};">
             ${escapeHtml(deal.price)} →
           </span>
@@ -558,7 +556,7 @@ function renderStoreDeals(
     </div>
     <div class="px-6 pb-6 pt-3 flex flex-col gap-2">${cardsHtml}</div>
     <div class="px-6 pb-4" style="border-top: 2px solid var(--bd); margin-top: 0; padding-top: 0.75rem;">
-      <p class="brut-label text-center">Each link opens a pre-filtered ${escapeHtml(
+      <p class="brut-label brut-label--plain text-center">Each link opens a pre-filtered ${escapeHtml(
         name
       )} search · Live prices shown on ${escapeHtml(name)}</p>
     </div>
@@ -571,7 +569,7 @@ function renderError(message: string): void {
   movieInfoContainer.innerHTML = `
     <div class="flex flex-col items-center gap-4 py-12 px-6 text-center">
       <span class="text-5xl font-black select-none" style="color: #cc0000;">!</span>
-      <p class="text-sm font-bold uppercase tracking-wide" style="color: #cc0000;">${escapeHtml(
+      <p class="text-sm font-bold tracking-wide" style="color: #cc0000;">${escapeHtml(
         message
       )}</p>
     </div>
