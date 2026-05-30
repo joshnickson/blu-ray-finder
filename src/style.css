@@ -14,6 +14,15 @@
 }
 
 @font-face {
+  font-family: 'GrillagesExtrabold';
+  src: url('/fonts/GrillagesExtrabold.otf') format('opentype'),
+       url('/fonts/GrillagesExtrabold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'GrillagesThin';
   src: url('/fonts/GrillagesThin.otf') format('opentype'),
        url('/fonts/GrillagesThin.ttf') format('truetype');

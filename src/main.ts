@@ -110,7 +110,7 @@ const fontSecondaryPreview = document.getElementById(
 // ─── Font stacks ──────────────────────────────────────────────────────────────
 
 const FONT_STACKS: Record<string, string> = {
-  GrillagesExtrabold: "GrillagesExtrabold', 'Arial Black', Arial, sans-serif",
+  GrillagesExtrabold: "'GrillagesExtrabold', 'Arial Black', Arial, sans-serif",
   GrillagesBold: "'GrillagesBold', 'Arial Black', Arial, sans-serif",
   GrillagesThin: "'GrillagesThin', Arial, sans-serif",
   Lato: "'Lato', 'Arial Black', Arial, sans-serif",
