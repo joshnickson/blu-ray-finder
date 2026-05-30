@@ -382,19 +382,18 @@ function buildRarewavesSearchLinks(movieTitle: string): StoreDeal[] {
   return buildKeywordSearchLinks(
     movieTitle,
     "Search Rarewaves",
-    (q) => `https://www.rarewaves.com/search?q=${encodeURIComponent(q)}`
+    (q) =>
+      `https://www.rarewaves.com/search?q=${encodeURIComponent(q)}&page=1&view=36&grid_list=grid-view&sort_by=manual&filter=type_Blu-ray`
   );
 }
 
-// Zavvi (THG) uses a path-based search: spaces become hyphens and the query
-// is suffixed with `.list`.
-function zavviSearchUrl(query: string): string {
-  const slug = query.trim().replace(/\s+/g, "-");
-  return `https://www.zavvi.com/search/${encodeURIComponent(slug)}.list`;
-}
-
 function buildZavviSearchLinks(movieTitle: string): StoreDeal[] {
-  return buildKeywordSearchLinks(movieTitle, "Search Zavvi", zavviSearchUrl);
+  return buildKeywordSearchLinks(
+    movieTitle,
+    "Search Zavvi",
+    (q) =>
+      `https://www.zavvi.com/search/?q=${encodeURIComponent(q)}&facetFilters=categoryLevel2%3ADVD+and+Blu-Ray%7CcategoryLevel3%3ABlu-ray`
+  );
 }
 
 function buildArrowSearchLinks(movieTitle: string): StoreDeal[] {
