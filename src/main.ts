@@ -57,7 +57,7 @@ interface TmdbCredits {
   cast: TmdbCastMember[];
 }
 
-interface HmvDeal {
+interface StoreDeal {
   title: string;
   format: string;
   price: string;
@@ -77,6 +77,9 @@ const movieInfoContainer = document.getElementById(
 const hmvDealsContainer = document.getElementById(
   "hmv-deals"
 ) as HTMLDivElement;
+const amazonDealsContainer = document.getElementById(
+  "amazon-deals"
+) as HTMLDivElement;
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
@@ -87,8 +90,10 @@ function setLoading(active: boolean): void {
 function clearContainers(): void {
   movieInfoContainer.innerHTML = "";
   hmvDealsContainer.innerHTML = "";
+  amazonDealsContainer.innerHTML = "";
   movieInfoContainer.classList.add("hidden");
   hmvDealsContainer.classList.add("hidden");
+  amazonDealsContainer.classList.add("hidden");
 }
 
 function formatRuntime(minutes: number | null): string {
@@ -141,30 +146,71 @@ function findDirector(credits: TmdbCredits): string {
   return credits.crew.find((m) => m.job === "Director")?.name ?? "Unknown";
 }
 
-// ─── HMV Search Links ─────────────────────────────────────────────────────────
+// ─── Store Search Links ───────────────────────────────────────────────────────
 
-// HMV is protected by Cloudflare Bot Management — every serverless CORS proxy
-// receives a 403 challenge page, making client-side scraping impossible.
-// We generate format-specific deep-links so the user lands on a pre-filtered
-// HMV search results page with one click.
-const HMV_FORMATS: Array<{ format: string; urlFormat: string; checkboxId: string }> = [
-  { format: "4K UHD", urlFormat: "4K+Ultra+HD+Blu-ray", checkboxId: "fmt-4k" },
-  { format: "Steelbook", urlFormat: "Steelbook", checkboxId: "fmt-steelbook" },
-  { format: "Blu-ray", urlFormat: "Blu-ray", checkboxId: "fmt-bluray" },
-  { format: "DVD", urlFormat: "DVD", checkboxId: "fmt-dvd" },
+// Neither HMV nor Amazon can be scraped from the browser: HMV serves a
+// Cloudflare 403 to every CORS proxy, and Amazon blocks cross-origin reads
+// while reserving live prices for its server-signed Product Advertising API.
+// So for both stores we generate format-specific deep-links — one click lands
+// the user on a pre-filtered results page where the live prices are shown.
+
+interface StoreFormat {
+  format: string;
+  checkboxId: string;
+  // HMV uses a `format` facet value; Amazon just appends keywords to the query.
+  hmvFormat: string;
+  amazonKeywords: string;
+}
+
+const STORE_FORMATS: StoreFormat[] = [
+  {
+    format: "4K UHD",
+    checkboxId: "fmt-4k",
+    hmvFormat: "4K+Ultra+HD+Blu-ray",
+    amazonKeywords: "4K UHD Blu-ray",
+  },
+  {
+    format: "Steelbook",
+    checkboxId: "fmt-steelbook",
+    hmvFormat: "Steelbook",
+    amazonKeywords: "Steelbook Blu-ray",
+  },
+  {
+    format: "Blu-ray",
+    checkboxId: "fmt-bluray",
+    hmvFormat: "Blu-ray",
+    amazonKeywords: "Blu-ray",
+  },
+  { format: "DVD", checkboxId: "fmt-dvd", hmvFormat: "DVD", amazonKeywords: "DVD" },
 ];
 
-function buildHmvSearchLinks(movieTitle: string): HmvDeal[] {
-  return HMV_FORMATS.filter(({ checkboxId }) => {
+function selectedFormats(): StoreFormat[] {
+  return STORE_FORMATS.filter(({ checkboxId }) => {
     const el = document.getElementById(checkboxId);
     return el instanceof HTMLInputElement && el.checked;
-  }).map(({ format, urlFormat }) => ({
+  });
+}
+
+function buildHmvSearchLinks(movieTitle: string): StoreDeal[] {
+  return selectedFormats().map(({ format, hmvFormat }) => ({
     title: movieTitle,
     format,
     price: "Search HMV",
     url:
       `https://hmv.com/search?searchtext=${encodeURIComponent(movieTitle)}` +
-      `&searchcategory=&categories=format&format=${encodeURIComponent(urlFormat)}`,
+      `&searchcategory=&categories=format&format=${encodeURIComponent(hmvFormat)}`,
+  }));
+}
+
+function buildAmazonSearchLinks(movieTitle: string): StoreDeal[] {
+  return selectedFormats().map(({ format, amazonKeywords }) => ({
+    title: movieTitle,
+    format,
+    price: "Search Amazon",
+    // `i=dvd` scopes the search to Amazon's "DVD & Blu-ray" store.
+    url:
+      `https://www.amazon.co.uk/s?k=` +
+      `${encodeURIComponent(`${movieTitle} ${amazonKeywords}`)}&i=dvd`,
   }));
 }
 
@@ -266,31 +312,53 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   movieInfoContainer.classList.remove("hidden");
 }
 
-function renderHmvDeals(deals: HmvDeal[], movieTitle: string): void {
+interface StoreConfig {
+  name: string;
+  container: HTMLDivElement;
+  fallbackUrl: (movieTitle: string) => string;
+}
+
+const HMV_STORE: StoreConfig = {
+  name: "HMV",
+  container: hmvDealsContainer,
+  fallbackUrl: (t) =>
+    `https://hmv.com/search?searchTerms=${encodeURIComponent(t)}`,
+};
+
+const AMAZON_STORE: StoreConfig = {
+  name: "Amazon",
+  container: amazonDealsContainer,
+  fallbackUrl: (t) =>
+    `https://www.amazon.co.uk/s?k=${encodeURIComponent(t)}&i=dvd`,
+};
+
+function renderStoreDeals(
+  store: StoreConfig,
+  deals: StoreDeal[],
+  movieTitle: string
+): void {
+  const { container, name } = store;
   const safeTitle = escapeHtml(movieTitle);
 
   if (deals.length === 0) {
-    hmvDealsContainer.innerHTML = `
+    container.innerHTML = `
       <div class="flex flex-col items-center gap-2 py-8 text-center">
         <span class="text-4xl select-none">📭</span>
         <p class="text-slate-400 text-sm">
-          No physical media found on HMV for
+          No formats selected — pick a format above to search ${escapeHtml(
+            name
+          )} for
           <span class="text-white font-medium">${safeTitle}</span>.
         </p>
         <a
-          href="https://hmv.com/search?searchTerms=${encodeURIComponent(
-            movieTitle
-          )}"
+          href="${store.fallbackUrl(movieTitle)}"
           target="_blank"
           rel="noopener noreferrer"
           class="text-blue-400 hover:text-blue-300 text-sm transition-colors mt-1"
-        >Search HMV directly ↗</a>
-        <p class="text-slate-600 text-xs mt-2 max-w-sm">
-          Note: HMV's site may be JavaScript-rendered — the CORS proxy returns static HTML only.
-        </p>
+        >Search ${escapeHtml(name)} directly ↗</a>
       </div>
     `;
-    hmvDealsContainer.classList.remove("hidden");
+    container.classList.remove("hidden");
     return;
   }
 
@@ -324,20 +392,24 @@ function renderHmvDeals(deals: HmvDeal[], movieTitle: string): void {
     })
     .join("");
 
-  hmvDealsContainer.innerHTML = `
+  container.innerHTML = `
     <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-white">Search HMV by Format</h3>
+      <h3 class="text-lg font-semibold text-white">Search ${escapeHtml(
+        name
+      )} by Format</h3>
       <span class="text-xs text-slate-500 bg-slate-700 px-2.5 py-1 rounded-full">
-        ${deals.length} result${deals.length === 1 ? "" : "s"}
+        ${deals.length} format${deals.length === 1 ? "" : "s"}
       </span>
     </div>
     <div class="flex flex-col gap-2">${cardsHtml}</div>
     <p class="mt-4 text-xs text-slate-600 text-center">
-      Each link opens a pre-filtered HMV search · Prices shown on HMV directly
+      Each link opens a pre-filtered ${escapeHtml(
+        name
+      )} search · Live prices shown on ${escapeHtml(name)} directly
     </p>
   `;
 
-  hmvDealsContainer.classList.remove("hidden");
+  container.classList.remove("hidden");
 }
 
 function renderError(message: string): void {
@@ -372,8 +444,12 @@ async function handleSearch(query: string): Promise<void> {
     const director = findDirector(credits);
     renderMovieInfo(details, director);
 
-    const deals = buildHmvSearchLinks(details.title);
-    renderHmvDeals(deals, details.title);
+    renderStoreDeals(HMV_STORE, buildHmvSearchLinks(details.title), details.title);
+    renderStoreDeals(
+      AMAZON_STORE,
+      buildAmazonSearchLinks(details.title),
+      details.title
+    );
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "An unexpected error occurred.";
