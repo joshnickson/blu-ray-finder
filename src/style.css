@@ -1,3 +1,179 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ─── Theme variables ────────────────────────────────────────────────────────── */
+
+:root {
+  --bg:       #f4efe6;
+  --fg:       #111111;
+  --bd:       #111111;
+  --shadow:   4px 4px 0 #111111;
+  --shadow-s: 2px 2px 0 #111111;
+  --bd-w:     3px;
+}
+
+html.dark {
+  --bg:       #111111;
+  --fg:       #f4efe6;
+  --bd:       #f4efe6;
+  --shadow:   4px 4px 0 #f4efe6;
+  --shadow-s: 2px 2px 0 #f4efe6;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────────── */
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'Arial Black', 'Arial Bold', Arial, sans-serif;
+  transition: background-color 0.1s, color 0.1s;
+}
+
+/* ─── Brutalist utilities ────────────────────────────────────────────────────── */
+
+.brut-card {
+  border: var(--bd-w) solid var(--bd);
+  box-shadow: var(--shadow);
+  background: var(--bg);
+}
+
+.brut-input {
+  border: var(--bd-w) solid var(--bd);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  outline: none;
+  transition: box-shadow 0.08s;
+}
+.brut-input:focus { box-shadow: var(--shadow); }
+
+.brut-btn {
+  border: var(--bd-w) solid var(--bd);
+  background: var(--fg);
+  color: var(--bg);
+  font-family: inherit;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: var(--shadow-s);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.brut-btn:hover  { transform: translate(-2px,-2px); box-shadow: var(--shadow); }
+.brut-btn:active { transform: translate(1px,1px);   box-shadow: none; }
+
+.brut-toggle {
+  border: var(--bd-w) solid var(--bd);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  padding: 0.3rem 0.65rem;
+  transition: background 0.1s, color 0.1s;
+}
+.brut-toggle:hover { background: var(--fg); color: var(--bg); }
+
+.brut-label {
+  font-size: 0.6rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.5;
+  color: var(--fg);
+}
+
+.brut-tag {
+  display: inline-block;
+  border: 2px solid var(--bd);
+  padding: 2px 7px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Format badges */
+.brut-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 2px solid transparent;
+}
+.brut-badge--4k        { background: #5500cc; color: #fff; border-color: #5500cc; }
+.brut-badge--bluray    { background: #0044cc; color: #fff; border-color: #0044cc; }
+.brut-badge--steelbook { background: #cc8800; color: #fff; border-color: #cc8800; }
+.brut-badge--dvd       { background: #444444; color: #fff; border-color: #444444; }
+.brut-badge--physical  { background: #006600; color: #fff; border-color: #006600; }
+
+/* Deal link rows */
+.brut-deal-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: var(--bd-w) solid var(--bd);
+  background: var(--bg);
+  color: var(--fg);
+  text-decoration: none;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.brut-deal-link--hmv {
+  border-color: #cc0000;
+  box-shadow: 2px 2px 0 #cc0000;
+}
+.brut-deal-link--hmv:hover {
+  transform: translate(-2px,-2px);
+  box-shadow: 4px 4px 0 #cc0000;
+}
+
+.brut-deal-link--amazon {
+  border-color: #ff9900;
+  box-shadow: 2px 2px 0 #ff9900;
+}
+.brut-deal-link--amazon:hover {
+  transform: translate(-2px,-2px);
+  box-shadow: 4px 4px 0 #ff9900;
+}
+
+/* Brand headers inside store sections */
+.brut-brand-header--hmv {
+  background: #cc0000;
+  border-bottom: var(--bd-w) solid #880000;
+  color: #fff;
+}
+
+.brut-brand-header--amazon {
+  background: #232f3e;
+  border-bottom: 3px solid #ff9900;
+  color: #fff;
+}
+
+/* Loading spinner */
+.brut-spinner {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 4px solid var(--bd);
+  border-top-color: transparent;
+  animation: brut-spin 0.7s linear infinite;
+}
+@keyframes brut-spin { to { transform: rotate(360deg); } }
+
+/* Rating bar */
+.brut-rating-track {
+  height: 8px;
+  border: 2px solid var(--bd);
+  background: var(--bg);
+}
+.brut-rating-fill { height: 100%; background: #ff9900; }

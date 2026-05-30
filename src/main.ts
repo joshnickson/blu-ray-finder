@@ -68,18 +68,26 @@ interface StoreDeal {
 
 const searchForm = document.getElementById("search-form") as HTMLFormElement;
 const searchInput = document.getElementById("search-input") as HTMLInputElement;
-const loadingSpinner = document.getElementById(
-  "loading-spinner"
-) as HTMLDivElement;
-const movieInfoContainer = document.getElementById(
-  "movie-info"
-) as HTMLDivElement;
-const hmvDealsContainer = document.getElementById(
-  "hmv-deals"
-) as HTMLDivElement;
-const amazonDealsContainer = document.getElementById(
-  "amazon-deals"
-) as HTMLDivElement;
+const loadingSpinner = document.getElementById("loading-spinner") as HTMLDivElement;
+const movieInfoContainer = document.getElementById("movie-info") as HTMLDivElement;
+const hmvDealsContainer = document.getElementById("hmv-deals") as HTMLDivElement;
+const amazonDealsContainer = document.getElementById("amazon-deals") as HTMLDivElement;
+const themeToggle = document.getElementById("theme-toggle") as HTMLButtonElement;
+
+// ─── Theme toggle ─────────────────────────────────────────────────────────────
+
+function applyTheme(dark: boolean): void {
+  document.documentElement.classList.toggle("dark", dark);
+  themeToggle.textContent = dark ? "Light Mode" : "Dark Mode";
+}
+
+if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+  applyTheme(true);
+}
+
+themeToggle.addEventListener("click", () => {
+  applyTheme(!document.documentElement.classList.contains("dark"));
+});
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
@@ -157,7 +165,6 @@ function findDirector(credits: TmdbCredits): string {
 interface StoreFormat {
   format: string;
   checkboxId: string;
-  // HMV uses a `format` facet value; Amazon just appends keywords to the query.
   hmvFormat: string;
   amazonKeywords: string;
 }
@@ -207,7 +214,6 @@ function buildAmazonSearchLinks(movieTitle: string): StoreDeal[] {
     title: movieTitle,
     format,
     price: "Search Amazon",
-    // `i=dvd` scopes the search to Amazon's "DVD & Blu-ray" store.
     url:
       `https://www.amazon.co.uk/s?k=` +
       `${encodeURIComponent(`${movieTitle} ${amazonKeywords}`)}&i=dvd`,
@@ -217,12 +223,31 @@ function buildAmazonSearchLinks(movieTitle: string): StoreDeal[] {
 // ─── Rendering ────────────────────────────────────────────────────────────────
 
 const FORMAT_BADGE: Record<string, string> = {
-  "4K UHD": "bg-purple-600 text-white",
-  "Blu-ray": "bg-blue-600 text-white",
-  DVD: "bg-slate-500 text-white",
-  Steelbook: "bg-yellow-500 text-black",
-  Physical: "bg-green-700 text-white",
+  "4K UHD":   "brut-badge brut-badge--4k",
+  "Blu-ray":  "brut-badge brut-badge--bluray",
+  DVD:        "brut-badge brut-badge--dvd",
+  Steelbook:  "brut-badge brut-badge--steelbook",
+  Physical:   "brut-badge brut-badge--physical",
 };
+
+// HMV logo SVG
+const HMV_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 30" width="80" height="30" role="img" aria-label="HMV">
+  <rect width="80" height="30" fill="#ffffff" rx="0"/>
+  <rect width="80" height="30" fill="#cc0000"/>
+  <text x="40" y="22" text-anchor="middle" fill="white"
+        font-family="'Arial Black', Arial, sans-serif"
+        font-weight="900" font-size="20" letter-spacing="3">hmv</text>
+</svg>`;
+
+// Amazon logo SVG — wordmark + orange smile arrow
+const AMAZON_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 42" width="130" height="42" role="img" aria-label="Amazon">
+  <text x="0" y="28" fill="white"
+        font-family="Arial, Helvetica, sans-serif"
+        font-weight="bold" font-size="28" letter-spacing="-0.5">amazon</text>
+  <path d="M 9 35 C 35 46 85 46 117 35"
+        stroke="#ff9900" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <path d="M 111 31 L 119 35 L 112 39" fill="#ff9900"/>
+</svg>`;
 
 function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   const safeTitle = escapeHtml(details.title);
@@ -238,10 +263,12 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
     ? `<img
          src="${posterUrl}"
          alt="${safeTitle} poster"
-         class="w-full sm:w-44 h-auto rounded-xl object-cover shadow-lg flex-shrink-0"
+         class="w-full sm:w-40 h-auto object-cover flex-shrink-0"
+         style="border: 3px solid var(--bd);"
        />`
-    : `<div class="w-full sm:w-44 h-64 rounded-xl bg-slate-700 flex items-center justify-center flex-shrink-0">
-         <span class="text-slate-500 text-xs">No poster</span>
+    : `<div class="w-full sm:w-40 h-60 flex items-center justify-center flex-shrink-0"
+           style="border: 3px solid var(--bd); background: var(--bg);">
+         <span class="brut-label">No poster</span>
        </div>`;
 
   const imdbHtml = details.imdb_id
@@ -249,59 +276,49 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
          href="https://www.imdb.com/title/${details.imdb_id}/"
          target="_blank"
          rel="noopener noreferrer"
-         class="inline-flex items-center gap-1 text-yellow-400 hover:text-yellow-300 transition-colors text-sm font-medium"
+         class="text-xs font-black uppercase tracking-wide underline"
+         style="color: #ff9900;"
        >IMDb ↗</a>`
-    : `<span class="text-slate-600 text-sm">N/A</span>`;
+    : `<span class="brut-label">N/A</span>`;
 
   const genresHtml = details.genres
-    .map(
-      (g) =>
-        `<span class="px-2 py-0.5 rounded-full text-xs bg-slate-700 text-slate-300">${escapeHtml(
-          g.name
-        )}</span>`
-    )
+    .map((g) => `<span class="brut-tag">${escapeHtml(g.name)}</span>`)
     .join("");
 
   const ratingPct = Math.round(details.vote_average * 10);
 
   movieInfoContainer.innerHTML = `
-    <div class="flex flex-col sm:flex-row gap-6">
+    <div class="flex flex-col sm:flex-row gap-6 p-6">
       ${posterHtml}
-      <div class="flex flex-col gap-3 min-w-0">
-        <div>
-          <h2 class="text-2xl font-bold text-white leading-tight">${safeTitle}</h2>
-          <p class="text-slate-400 text-sm mt-0.5">${year}</p>
+      <div class="flex flex-col gap-4 min-w-0">
+        <div style="border-bottom: 3px solid var(--bd); padding-bottom: 0.75rem;">
+          <h2 class="text-2xl font-black uppercase tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h2>
+          <p class="brut-label mt-1">${year}</p>
         </div>
-        ${
-          genresHtml
-            ? `<div class="flex flex-wrap gap-1.5">${genresHtml}</div>`
-            : ""
-        }
-        <p class="text-slate-300 text-sm leading-relaxed line-clamp-4">${safeOverview}</p>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm mt-1">
+        ${genresHtml ? `<div class="flex flex-wrap gap-1.5">${genresHtml}</div>` : ""}
+        <p class="text-sm leading-relaxed line-clamp-4"
+           style="color: var(--fg); opacity: 0.8; font-family: Georgia, serif; font-weight: normal;"
+        >${safeOverview}</p>
+        <div class="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <span class="block text-slate-500 text-xs uppercase tracking-wide mb-0.5">Director</span>
-            <span class="text-slate-200 font-medium">${safeDirector}</span>
+            <span class="brut-label block mb-1">Director</span>
+            <span class="font-black text-sm uppercase" style="color: var(--fg);">${safeDirector}</span>
           </div>
           <div>
-            <span class="block text-slate-500 text-xs uppercase tracking-wide mb-0.5">Runtime</span>
-            <span class="text-slate-200 font-medium">${formatRuntime(
-              details.runtime
-            )}</span>
+            <span class="brut-label block mb-1">Runtime</span>
+            <span class="font-black text-sm" style="color: var(--fg); font-family: 'Courier New', monospace;">${formatRuntime(details.runtime)}</span>
           </div>
           <div>
-            <span class="block text-slate-500 text-xs uppercase tracking-wide mb-1">Rating</span>
+            <span class="brut-label block mb-1">Rating</span>
             <div class="flex items-center gap-2">
-              <div class="flex-1 bg-slate-700 rounded-full h-1.5 max-w-24">
-                <div class="bg-yellow-400 h-1.5 rounded-full" style="width:${ratingPct}%"></div>
+              <div class="flex-1 brut-rating-track max-w-24">
+                <div class="brut-rating-fill" style="width:${ratingPct}%"></div>
               </div>
-              <span class="text-slate-200 font-medium text-xs">${details.vote_average.toFixed(
-                1
-              )}</span>
+              <span class="font-black text-xs" style="color: var(--fg); font-family: 'Courier New', monospace;">${details.vote_average.toFixed(1)}</span>
             </div>
           </div>
           <div>
-            <span class="block text-slate-500 text-xs uppercase tracking-wide mb-0.5">IMDb</span>
+            <span class="brut-label block mb-1">IMDb</span>
             ${imdbHtml}
           </div>
         </div>
@@ -316,6 +333,10 @@ interface StoreConfig {
   name: string;
   container: HTMLDivElement;
   fallbackUrl: (movieTitle: string) => string;
+  brandHeaderClass: string;
+  dealLinkClass: string;
+  logoHtml: string;
+  arrowColor: string;
 }
 
 const HMV_STORE: StoreConfig = {
@@ -323,6 +344,10 @@ const HMV_STORE: StoreConfig = {
   container: hmvDealsContainer,
   fallbackUrl: (t) =>
     `https://hmv.com/search?searchTerms=${encodeURIComponent(t)}`,
+  brandHeaderClass: "brut-brand-header--hmv",
+  dealLinkClass: "brut-deal-link brut-deal-link--hmv",
+  logoHtml: HMV_LOGO,
+  arrowColor: "#cc0000",
 };
 
 const AMAZON_STORE: StoreConfig = {
@@ -330,6 +355,10 @@ const AMAZON_STORE: StoreConfig = {
   container: amazonDealsContainer,
   fallbackUrl: (t) =>
     `https://www.amazon.co.uk/s?k=${encodeURIComponent(t)}&i=dvd`,
+  brandHeaderClass: "brut-brand-header--amazon",
+  dealLinkClass: "brut-deal-link brut-deal-link--amazon",
+  logoHtml: AMAZON_LOGO,
+  arrowColor: "#ff9900",
 };
 
 function renderStoreDeals(
@@ -337,24 +366,28 @@ function renderStoreDeals(
   deals: StoreDeal[],
   movieTitle: string
 ): void {
-  const { container, name } = store;
+  const { container, name, brandHeaderClass, dealLinkClass, logoHtml, arrowColor } = store;
   const safeTitle = escapeHtml(movieTitle);
+
+  const brandHeader = `
+    <div class="flex items-center gap-4 px-6 py-4 ${brandHeaderClass}">
+      ${logoHtml}
+      <p class="text-xs font-black uppercase tracking-widest opacity-70">Physical Media Search</p>
+    </div>
+  `;
 
   if (deals.length === 0) {
     container.innerHTML = `
-      <div class="flex flex-col items-center gap-2 py-8 text-center">
-        <span class="text-4xl select-none">📭</span>
-        <p class="text-slate-400 text-sm">
-          No formats selected — pick a format above to search ${escapeHtml(
-            name
-          )} for
-          <span class="text-white font-medium">${safeTitle}</span>.
+      ${brandHeader}
+      <div class="flex flex-col items-center gap-3 py-8 px-6 text-center">
+        <p class="text-sm font-black uppercase tracking-wide" style="color: var(--fg);">
+          No formats selected.
         </p>
         <a
           href="${store.fallbackUrl(movieTitle)}"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-blue-400 hover:text-blue-300 text-sm transition-colors mt-1"
+          class="brut-btn px-4 py-2 text-xs"
         >Search ${escapeHtml(name)} directly ↗</a>
       </div>
     `;
@@ -370,43 +403,32 @@ function renderStoreDeals(
           href="${deal.url}"
           target="_blank"
           rel="noopener noreferrer"
-          class="group flex items-center justify-between gap-4 p-4 rounded-xl
-                 bg-slate-800 border border-slate-700
-                 hover:border-blue-500 hover:bg-slate-750 transition-all duration-150"
+          class="${dealLinkClass}"
         >
           <div class="flex items-center gap-3 min-w-0">
-            <span class="px-2.5 py-1 rounded-md text-xs font-bold flex-shrink-0 ${badgeClass}">
-              ${escapeHtml(deal.format)}
-            </span>
-            <span class="text-slate-200 text-sm truncate group-hover:text-white transition-colors">
+            <span class="${badgeClass} flex-shrink-0">${escapeHtml(deal.format)}</span>
+            <span class="text-sm font-bold truncate uppercase" style="color: var(--fg);">
               ${escapeHtml(deal.title)}
             </span>
           </div>
-          <div class="flex items-center flex-shrink-0">
-            <span class="text-blue-400 text-sm group-hover:text-blue-300 transition-colors">
-              ${escapeHtml(deal.price)} ↗
-            </span>
-          </div>
+          <span class="text-xs font-black uppercase tracking-wide whitespace-nowrap flex-shrink-0"
+                style="color: ${arrowColor};">
+            ${escapeHtml(deal.price)} →
+          </span>
         </a>
       `;
     })
     .join("");
 
   container.innerHTML = `
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-white">Search ${escapeHtml(
-        name
-      )} by Format</h3>
-      <span class="text-xs text-slate-500 bg-slate-700 px-2.5 py-1 rounded-full">
-        ${deals.length} format${deals.length === 1 ? "" : "s"}
-      </span>
+    ${brandHeader}
+    <div class="px-6 pt-4 pb-1">
+      <p class="brut-label">${deals.length} format${deals.length === 1 ? "" : "s"} · ${safeTitle}</p>
     </div>
-    <div class="flex flex-col gap-2">${cardsHtml}</div>
-    <p class="mt-4 text-xs text-slate-600 text-center">
-      Each link opens a pre-filtered ${escapeHtml(
-        name
-      )} search · Live prices shown on ${escapeHtml(name)} directly
-    </p>
+    <div class="px-6 pb-6 pt-3 flex flex-col gap-2">${cardsHtml}</div>
+    <div class="px-6 pb-4" style="border-top: 2px solid var(--bd); margin-top: 0; padding-top: 0.75rem;">
+      <p class="brut-label text-center">Each link opens a pre-filtered ${escapeHtml(name)} search · Live prices shown on ${escapeHtml(name)}</p>
+    </div>
   `;
 
   container.classList.remove("hidden");
@@ -414,9 +436,9 @@ function renderStoreDeals(
 
 function renderError(message: string): void {
   movieInfoContainer.innerHTML = `
-    <div class="flex flex-col items-center gap-3 py-10 text-center">
-      <span class="text-4xl select-none">⚠️</span>
-      <p class="text-red-400 text-sm max-w-sm">${escapeHtml(message)}</p>
+    <div class="flex flex-col items-center gap-4 py-12 px-6 text-center">
+      <span class="text-5xl font-black select-none" style="color: #cc0000;">!</span>
+      <p class="text-sm font-bold uppercase tracking-wide" style="color: #cc0000;">${escapeHtml(message)}</p>
     </div>
   `;
   movieInfoContainer.classList.remove("hidden");
@@ -435,7 +457,6 @@ async function handleSearch(query: string): Promise<void> {
       return;
     }
 
-    // Fetch details and credits in parallel
     const [details, credits] = await Promise.all([
       fetchMovieDetails(topResult.id),
       fetchMovieCredits(topResult.id),
@@ -445,11 +466,7 @@ async function handleSearch(query: string): Promise<void> {
     renderMovieInfo(details, director);
 
     renderStoreDeals(HMV_STORE, buildHmvSearchLinks(details.title), details.title);
-    renderStoreDeals(
-      AMAZON_STORE,
-      buildAmazonSearchLinks(details.title),
-      details.title
-    );
+    renderStoreDeals(AMAZON_STORE, buildAmazonSearchLinks(details.title), details.title);
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "An unexpected error occurred.";
