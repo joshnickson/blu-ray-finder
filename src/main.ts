@@ -591,7 +591,7 @@ function renderStoreDeals(
   const safeTitle = escapeHtml(movieTitle);
 
   const brandHeader = `
-    <div class="flex items-center gap-4 px-6 py-4 ${brandHeaderClass}">
+    <div class="flex items-center justify-between gap-4 px-6 py-3 ${brandHeaderClass}">
       <h3 class="text-xl font-black tracking-widest">${escapeHtml(name)}</h3>
       <p class="text-xs font-black tracking-widest opacity-70">Physical Media Search</p>
     </div>
@@ -644,18 +644,11 @@ function renderStoreDeals(
     .join("");
 
   container.innerHTML = `
-    ${brandHeader}
-    <div class="px-6 pt-4 pb-1">
-      <p class="brut-label">${deals.length} format${
-    deals.length === 1 ? "" : "s"
-  } · ${safeTitle}</p>
+    <div class="flex items-center justify-between gap-4 px-6 py-3 ${brandHeaderClass}">
+      <h3 class="text-xl font-black tracking-widest">${escapeHtml(name)}</h3>
+      <p class="text-xs font-black tracking-widest opacity-70">${deals.length} format${deals.length === 1 ? "" : "s"} · ${safeTitle}</p>
     </div>
-    <div class="px-6 pb-6 pt-3 flex flex-col gap-2">${cardsHtml}</div>
-    <div class="px-6 pb-4" style="border-top: 2px solid var(--bd); margin-top: 0; padding-top: 0.75rem;">
-      <p class="brut-label brut-label--plain text-center">Each link opens a pre-filtered ${escapeHtml(
-        name
-      )} search · Live prices shown on ${escapeHtml(name)}</p>
-    </div>
+    <div class="px-6 py-3 flex flex-col gap-2">${cardsHtml}</div>
   `;
 
   container.classList.remove("hidden");
