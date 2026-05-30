@@ -492,6 +492,31 @@ html.dark .brut-select {
 .store-link-openall .brut-label {
   margin-right: 0.25rem;
 }
+.open-all-btn--4k {
+  background: var(--color-badge-4k);
+  border-color: var(--color-badge-4k);
+  color: var(--color-white);
+}
+.open-all-btn--bluray {
+  background: var(--color-badge-bluray);
+  border-color: var(--color-badge-bluray);
+  color: var(--color-white);
+}
+.open-all-btn--steelbook {
+  background: var(--color-badge-steelbook);
+  border-color: var(--color-badge-steelbook);
+  color: var(--color-white);
+}
+.open-all-btn--dvd {
+  background: var(--color-badge-dvd);
+  border-color: var(--color-badge-dvd);
+  color: var(--color-white);
+}
+.open-all-btn--physical {
+  background: var(--color-badge-physical);
+  border-color: var(--color-badge-physical);
+  color: var(--color-white);
+}
 
 .store-link-row {
   display: flex;

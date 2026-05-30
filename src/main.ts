@@ -430,6 +430,14 @@ const FORMAT_BADGE: Record<string, string> = {
   Physical: "brut-badge brut-badge--physical",
 };
 
+const FORMAT_OPEN_ALL_CLASS: Record<string, string> = {
+  "4K UHD": "open-all-btn--4k",
+  "Blu-ray": "open-all-btn--bluray",
+  DVD: "open-all-btn--dvd",
+  Steelbook: "open-all-btn--steelbook",
+  Physical: "open-all-btn--physical",
+};
+
 function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   const safeTitle = escapeHtml(details.title);
   const year = details.release_date?.split("-")[0] ?? "N/A";
@@ -561,13 +569,16 @@ function renderStoreLinks(movieTitle: string): void {
 
   const openAllHtml = formats
     .map(
-      ({ format }) => `
+      ({ format }) => {
+        const fmtClass = FORMAT_OPEN_ALL_CLASS[format] ?? "";
+        return `
         <button
           type="button"
-          class="brut-btn px-3 py-1.5 text-xs open-all-btn"
+          class="brut-btn px-3 py-1.5 text-xs open-all-btn ${fmtClass}"
           data-format="${escapeHtml(format)}"
         >Open all ${escapeHtml(format)} ↗</button>
-      `
+      `;
+      }
     )
     .join("");
 
