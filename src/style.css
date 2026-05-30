@@ -96,6 +96,20 @@ h6 {
   box-shadow: var(--shadow);
 }
 
+/* Search bar: treat input + button as one unit with a single shadow */
+#search-form {
+  box-shadow: var(--shadow);
+}
+#search-form .brut-input,
+#search-form .brut-input:focus {
+  box-shadow: none;
+}
+#search-form .brut-btn,
+#search-form .brut-btn:hover,
+#search-form .brut-btn:active {
+  box-shadow: none;
+}
+
 .brut-btn {
   border: var(--bd-w) solid var(--bd);
   background: var(--fg);
