@@ -4,6 +4,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Hide body until inline script has applied theme + fonts, then reveal. */
+body { visibility: hidden; }
+html.theme-ready body { visibility: visible; }
+
 /* ─── Grillages font ─────────────────────────────────────────────────────────── */
 
 @font-face {
@@ -307,7 +311,7 @@ h6 {
 }
 
 .brut-brand-header--amazon {
-  background: var(--color-amazon-bg);
+  background: var(--color-amazon);
   border-bottom: 3px solid var(--color-amazon);
   color: var(--color-white);
 }
