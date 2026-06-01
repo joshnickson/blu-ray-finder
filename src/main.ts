@@ -687,21 +687,10 @@ function openAllForFormat(title: string, format: string): void {
   }
 }
 
-// Condensed store links markup for a title: one row per store with a
-// colour-coded lookup link per selected format, plus an "open all" control per
-// format above the list. Shared by the finder result and the wishlist cards.
-function buildStoreLinksHtml(movieTitle: string): string {
-  const formats = selectedFormats();
-
-  if (formats.length === 0) {
-    return `
-      <p class="px-6 py-5 text-sm font-black tracking-wide" style="color: var(--fg);">
-        No formats selected.
-      </p>
-    `;
-  }
-
-  const openAllHtml = formats
+// One ghost "Open all <format>" chip per selected format. Each chip carries its
+// own title so a single delegated handler can serve both pages.
+function buildOpenAllChipsHtml(movieTitle: string): string {
+  return selectedFormats()
     .map(({ format }) => {
       const fmtClass = FORMAT_FMT_CLASS[format] ?? FORMAT_FMT_CLASS["Physical"];
       return `
@@ -714,8 +703,11 @@ function buildStoreLinksHtml(movieTitle: string): string {
       `;
     })
     .join("");
+}
 
-  const rowsHtml = STORE_SEARCHES.map(({ name, build }) => {
+// One row per store, with a colour-coded lookup link per selected format.
+function buildStoreRowsHtml(movieTitle: string): string {
+  return STORE_SEARCHES.map(({ name, build }) => {
     const linksHtml = build(movieTitle)
       .map((deal) => {
         const fmtClass =
@@ -739,14 +731,26 @@ function buildStoreLinksHtml(movieTitle: string): string {
       </div>
     `;
   }).join("");
+}
+
+// Condensed store links markup for the finder result: "open all" controls above
+// a full list of per-store lookup rows.
+function buildStoreLinksHtml(movieTitle: string): string {
+  if (selectedFormats().length === 0) {
+    return `
+      <p class="px-6 py-5 text-sm font-black tracking-wide" style="color: var(--fg);">
+        No formats selected.
+      </p>
+    `;
+  }
 
   return `
     <div class="px-6 py-5">
       <div class="store-link-openall">
         <span class="brut-label">Open all stores</span>
-        ${openAllHtml}
+        ${buildOpenAllChipsHtml(movieTitle)}
       </div>
-      <div class="flex flex-col gap-2">${rowsHtml}</div>
+      <div class="flex flex-col gap-2">${buildStoreRowsHtml(movieTitle)}</div>
     </div>
   `;
 }
@@ -855,14 +859,22 @@ function renderWishlist(): void {
              class="wishlist-card__poster"
            />`
         : `<div class="wishlist-card__poster wishlist-card__poster--empty"></div>`;
+      const hasFormats = selectedFormats().length > 0;
+      const storesSection = hasFormats
+        ? `<details class="wishlist-stores">
+             <summary class="wishlist-stores__summary">Search individual stores</summary>
+             <div class="wishlist-stores__body">${buildStoreRowsHtml(m.title)}</div>
+           </details>`
+        : "";
       return `
         <article class="brut-card overflow-hidden">
           <div class="wishlist-card__head">
             ${poster}
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <h3 class="text-lg font-black tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h3>
               <p class="brut-label mt-1">${escapeHtml(m.year)}</p>
             </div>
+            <div class="wishlist-card__actions">${buildOpenAllChipsHtml(m.title)}</div>
             <button
               type="button"
               class="brut-toggle shrink-0 wishlist-remove"
@@ -871,7 +883,7 @@ function renderWishlist(): void {
               title="Remove from wishlist"
             >✕</button>
           </div>
-          ${buildStoreLinksHtml(m.title)}
+          ${storesSection}
         </article>
       `;
     })
