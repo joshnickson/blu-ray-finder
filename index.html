@@ -96,9 +96,19 @@
             </p>
           </div>
         </div>
+        <div class="flex items-center gap-2 shrink-0">
+        <nav class="flex items-center gap-2" aria-label="Pages">
+          <button id="nav-finder" class="brut-toggle brut-toggle--active">
+            Finder
+          </button>
+          <button id="nav-wishlist" class="brut-toggle">
+            Wishlist
+            <span id="wishlist-count" class="wishlist-count hidden">0</span>
+          </button>
+        </nav>
         <button
           id="settings-btn"
-          class="shrink-0 p-2 bg-transparent cursor-pointer text-[var(--fg)] hover:opacity-60 transition-opacity"
+          class="p-2 bg-transparent cursor-pointer text-[var(--fg)] hover:opacity-60 transition-opacity"
           aria-label="Settings"
           title="Settings"
         >
@@ -120,11 +130,14 @@
             />
           </svg>
         </button>
+        </div>
       </div>
     </header>
 
     <!-- Main content -->
-    <main class="max-w-5xl mx-auto px-4 py-8 flex flex-col gap-6">
+    <main class="max-w-5xl mx-auto px-4 py-8">
+      <!-- Finder page -->
+      <div id="finder-page" class="flex flex-col gap-6">
       <!-- Search form -->
       <section>
         <form id="search-form" class="flex" novalidate>
@@ -201,6 +214,22 @@
         class="hidden brut-card overflow-hidden"
         aria-label="Store search links"
       ></section>
+      </div>
+
+      <!-- Wishlist page -->
+      <div id="wishlist-page" class="hidden flex-col gap-6">
+        <div
+          id="wishlist-empty"
+          class="brut-card flex flex-col items-center gap-3 py-16 px-6 text-center"
+        >
+          <span class="text-5xl select-none">♡</span>
+          <p class="brut-label">Your wishlist is empty</p>
+          <p class="text-xs" style="color: var(--fg); opacity: 0.6">
+            Search a film and tap “Add to wishlist” to save it here.
+          </p>
+        </div>
+        <div id="wishlist-list" class="flex flex-col gap-6"></div>
+      </div>
     </main>
 
     <!-- Footer -->

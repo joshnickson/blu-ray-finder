@@ -82,6 +82,20 @@ const storeLinksContainer = document.getElementById(
   "store-links"
 ) as HTMLDivElement;
 
+const finderPage = document.getElementById("finder-page") as HTMLDivElement;
+const wishlistPage = document.getElementById("wishlist-page") as HTMLDivElement;
+const wishlistList = document.getElementById("wishlist-list") as HTMLDivElement;
+const wishlistEmpty = document.getElementById(
+  "wishlist-empty"
+) as HTMLDivElement;
+const navFinderBtn = document.getElementById("nav-finder") as HTMLButtonElement;
+const navWishlistBtn = document.getElementById(
+  "nav-wishlist"
+) as HTMLButtonElement;
+const wishlistCount = document.getElementById(
+  "wishlist-count"
+) as HTMLSpanElement;
+
 const settingsBtn = document.getElementById(
   "settings-btn"
 ) as HTMLButtonElement;
@@ -435,6 +449,13 @@ const FORMAT_FMT_CLASS: Record<string, string> = {
 function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   const safeTitle = escapeHtml(details.title);
   const year = details.release_date?.split("-")[0] ?? "N/A";
+
+  currentMovie = {
+    id: details.id,
+    title: details.title,
+    year,
+    poster_path: details.poster_path,
+  };
   const safeOverview = escapeHtml(details.overview);
   const safeDirector = escapeHtml(director);
 
@@ -477,8 +498,15 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
       ${posterHtml}
       <div class="flex flex-col gap-4 min-w-0">
         <div style="border-bottom: 3px solid var(--bd); padding-bottom: 0.75rem;">
-          <h2 class="text-2xl font-black tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h2>
-          <p class="brut-label mt-1">${year}</p>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-2xl font-black tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h2>
+              <p class="brut-label mt-1">${year}</p>
+            </div>
+            <button id="wishlist-toggle" type="button" class="brut-toggle shrink-0">
+              ♡ Add to wishlist
+            </button>
+          </div>
         </div>
         ${
           genresHtml
@@ -520,6 +548,7 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   `;
 
   movieInfoContainer.classList.remove("hidden");
+  updateWishlistToggleButton();
 
   // Kick off ambient palette extraction. Use a dedicated CORS-tagged image
   // so we get a CORS-clean response even if the visible <img> was cached
@@ -650,44 +679,40 @@ const STORE_SEARCHES: {
 // actions can rebuild/replay the links without another TMDb round-trip.
 let currentMovieTitle: string | null = null;
 
-// Open a search tab at every store for a single format.
-function openAllForFormat(format: string): void {
-  if (!currentMovieTitle) return;
+// Open a search tab at every store for a single format of a given title.
+function openAllForFormat(title: string, format: string): void {
   for (const { build } of STORE_SEARCHES) {
-    const deal = build(currentMovieTitle).find((d) => d.format === format);
+    const deal = build(title).find((d) => d.format === format);
     if (deal) window.open(deal.url, "_blank", "noopener");
   }
 }
 
-// Condensed store links: one row per store with a colour-coded badge link per
-// selected format, plus an "open all" control per format above the list.
-function renderStoreLinks(movieTitle: string): void {
-  currentMovieTitle = movieTitle;
+// Condensed store links markup for a title: one row per store with a
+// colour-coded lookup link per selected format, plus an "open all" control per
+// format above the list. Shared by the finder result and the wishlist cards.
+function buildStoreLinksHtml(movieTitle: string): string {
   const formats = selectedFormats();
 
   if (formats.length === 0) {
-    storeLinksContainer.innerHTML = `
+    return `
       <p class="px-6 py-5 text-sm font-black tracking-wide" style="color: var(--fg);">
         No formats selected.
       </p>
     `;
-    storeLinksContainer.classList.remove("hidden");
-    return;
   }
 
   const openAllHtml = formats
-    .map(
-      ({ format }) => {
-        const fmtClass = FORMAT_FMT_CLASS[format] ?? FORMAT_FMT_CLASS["Physical"];
-        return `
+    .map(({ format }) => {
+      const fmtClass = FORMAT_FMT_CLASS[format] ?? FORMAT_FMT_CLASS["Physical"];
+      return `
         <button
           type="button"
           class="open-all-btn ${fmtClass}"
           data-format="${escapeHtml(format)}"
+          data-title="${escapeHtml(movieTitle)}"
         >Open all ${escapeHtml(format)} ↗</button>
       `;
-      }
-    )
+    })
     .join("");
 
   const rowsHtml = STORE_SEARCHES.map(({ name, build }) => {
@@ -715,7 +740,7 @@ function renderStoreLinks(movieTitle: string): void {
     `;
   }).join("");
 
-  storeLinksContainer.innerHTML = `
+  return `
     <div class="px-6 py-5">
       <div class="store-link-openall">
         <span class="brut-label">Open all stores</span>
@@ -724,17 +749,168 @@ function renderStoreLinks(movieTitle: string): void {
       <div class="flex flex-col gap-2">${rowsHtml}</div>
     </div>
   `;
+}
 
+function renderStoreLinks(movieTitle: string): void {
+  currentMovieTitle = movieTitle;
+  storeLinksContainer.innerHTML = buildStoreLinksHtml(movieTitle);
   storeLinksContainer.classList.remove("hidden");
 }
 
-// Open-all buttons live inside the dynamically rendered container, so delegate.
-storeLinksContainer.addEventListener("click", (e) => {
+// Open-all buttons live inside dynamically rendered containers, so delegate.
+// Each button carries its own title, so a single handler serves both pages.
+function handleOpenAllClick(e: Event): void {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
     ".open-all-btn"
   );
-  if (btn?.dataset.format) openAllForFormat(btn.dataset.format);
+  if (btn?.dataset.format && btn.dataset.title) {
+    openAllForFormat(btn.dataset.title, btn.dataset.format);
+  }
+}
+
+storeLinksContainer.addEventListener("click", handleOpenAllClick);
+
+// ─── Wishlist ─────────────────────────────────────────────────────────────────
+
+interface WishlistItem {
+  id: number;
+  title: string;
+  year: string;
+  poster_path: string | null;
+}
+
+// The movie currently shown in the finder, so it can be saved to the wishlist.
+let currentMovie: WishlistItem | null = null;
+
+function loadWishlist(): WishlistItem[] {
+  try {
+    const raw = localStorage.getItem("bf-wishlist");
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) return parsed as WishlistItem[];
+    }
+  } catch {
+    /* ignore */
+  }
+  return [];
+}
+
+function saveWishlist(items: WishlistItem[]): void {
+  localStorage.setItem("bf-wishlist", JSON.stringify(items));
+}
+
+function isInWishlist(id: number): boolean {
+  return loadWishlist().some((m) => m.id === id);
+}
+
+function toggleWishlist(movie: WishlistItem): void {
+  const items = loadWishlist();
+  const idx = items.findIndex((m) => m.id === movie.id);
+  if (idx >= 0) {
+    items.splice(idx, 1);
+  } else {
+    items.unshift(movie);
+  }
+  saveWishlist(items);
+  updateWishlistCount();
+  updateWishlistToggleButton();
+  renderWishlist();
+}
+
+function removeFromWishlist(id: number): void {
+  saveWishlist(loadWishlist().filter((m) => m.id !== id));
+  updateWishlistCount();
+  updateWishlistToggleButton();
+  renderWishlist();
+}
+
+// Reflect the saved/unsaved state on the finder's add-to-wishlist button.
+function updateWishlistToggleButton(): void {
+  const btn = document.getElementById("wishlist-toggle");
+  if (!(btn instanceof HTMLButtonElement) || !currentMovie) return;
+  const saved = isInWishlist(currentMovie.id);
+  btn.textContent = saved ? "♥ In wishlist" : "♡ Add to wishlist";
+  btn.classList.toggle("brut-toggle--active", saved);
+}
+
+function updateWishlistCount(): void {
+  const n = loadWishlist().length;
+  wishlistCount.textContent = String(n);
+  wishlistCount.classList.toggle("hidden", n === 0);
+}
+
+// Minimal wishlist card: poster + title, a remove control, and the shared
+// store-links block (open-all chips + always-visible per-store lookups).
+function renderWishlist(): void {
+  const items = loadWishlist();
+  wishlistEmpty.classList.toggle("hidden", items.length > 0);
+
+  wishlistList.innerHTML = items
+    .map((m) => {
+      const safeTitle = escapeHtml(m.title);
+      const poster = m.poster_path
+        ? `<img
+             src="${TMDB_IMAGE_BASE_SMALL}${m.poster_path}"
+             alt="${safeTitle} poster"
+             class="wishlist-card__poster"
+           />`
+        : `<div class="wishlist-card__poster wishlist-card__poster--empty"></div>`;
+      return `
+        <article class="brut-card overflow-hidden">
+          <div class="wishlist-card__head">
+            ${poster}
+            <div class="min-w-0">
+              <h3 class="text-lg font-black tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h3>
+              <p class="brut-label mt-1">${escapeHtml(m.year)}</p>
+            </div>
+            <button
+              type="button"
+              class="brut-toggle shrink-0 wishlist-remove"
+              data-id="${m.id}"
+              aria-label="Remove from wishlist"
+              title="Remove from wishlist"
+            >✕</button>
+          </div>
+          ${buildStoreLinksHtml(m.title)}
+        </article>
+      `;
+    })
+    .join("");
+}
+
+// Delegate open-all chips and remove buttons inside the wishlist list.
+wishlistList.addEventListener("click", (e) => {
+  const remove = (e.target as HTMLElement).closest<HTMLButtonElement>(
+    ".wishlist-remove"
+  );
+  if (remove?.dataset.id) {
+    removeFromWishlist(Number(remove.dataset.id));
+    return;
+  }
+  handleOpenAllClick(e);
 });
+
+// ─── Page navigation ──────────────────────────────────────────────────────────
+
+function showPage(page: "finder" | "wishlist"): void {
+  const wishlist = page === "wishlist";
+  finderPage.classList.toggle("hidden", wishlist);
+  wishlistPage.classList.toggle("hidden", !wishlist);
+  wishlistPage.classList.toggle("flex", wishlist);
+  navFinderBtn.classList.toggle("brut-toggle--active", !wishlist);
+  navWishlistBtn.classList.toggle("brut-toggle--active", wishlist);
+  if (wishlist) renderWishlist();
+}
+
+navFinderBtn.addEventListener("click", () => showPage("finder"));
+navWishlistBtn.addEventListener("click", () => showPage("wishlist"));
+
+document.addEventListener("click", (e) => {
+  const btn = (e.target as HTMLElement).closest("#wishlist-toggle");
+  if (btn && currentMovie) toggleWishlist(currentMovie);
+});
+
+updateWishlistCount();
 
 // Re-render links live and persist when the format selection changes.
 for (const { checkboxId } of STORE_FORMATS) {
@@ -746,6 +922,8 @@ for (const { checkboxId } of STORE_FORMATS) {
     }).map(({ format }) => format);
     saveSettings(s);
     if (currentMovieTitle) renderStoreLinks(currentMovieTitle);
+    renderWishlist();
+    updateWishlistToggleButton();
   });
 }
 
