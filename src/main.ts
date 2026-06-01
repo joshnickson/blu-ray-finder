@@ -450,8 +450,10 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
 
   const posterHtml = posterUrl
     ? `<img
+         id="movie-poster"
          src="${posterUrl}"
          alt="${safeTitle} poster"
+         crossorigin="anonymous"
          class="w-full sm:w-40 h-auto object-cover flex-shrink-0"
          style="border: 3px solid var(--bd);"
        />`
@@ -524,6 +526,118 @@ function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
   `;
 
   movieInfoContainer.classList.remove("hidden");
+
+  // Kick off ambient palette extraction. Use a dedicated CORS-tagged image
+  // so we get a CORS-clean response even if the visible <img> was cached
+  // without CORS headers from an earlier non-CORS load.
+  if (posterUrl) loadAndApplyPalette(posterUrl);
+}
+
+// ─── Ambient poster-color background ──────────────────────────────────────────
+
+type RGB = [number, number, number];
+
+// Load a CORS-tagged copy of the poster and apply its palette. If the browser
+// has the URL cached from a prior non-CORS request, the crossOrigin load fails
+// with onerror — retry once with a cache-busting query so the second request
+// is a fresh CORS fetch.
+function loadAndApplyPalette(url: string): void {
+  const attempt = (src: string, retry: boolean): void => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = (): void => {
+      try {
+        const palette = extractPalette(img);
+        if (palette.length > 0) applyAmbientPalette(palette);
+      } catch {
+        /* tainted canvas — give up, keep default ambient */
+      }
+    };
+    img.onerror = (): void => {
+      if (retry) attempt(`${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`, false);
+    };
+    img.src = src;
+  };
+  attempt(url, true);
+}
+
+// Sample the poster into a small canvas and pick three dominant, vibrant
+// colors. Quantizes pixels into coarse RGB buckets, discards near-black,
+// near-white and very desaturated pixels, then takes the top buckets with
+// a minimum perceptual distance so the three slots stay visually distinct.
+function extractPalette(img: HTMLImageElement): RGB[] {
+  const W = 60;
+  const H = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * W));
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return [];
+  ctx.drawImage(img, 0, 0, W, H);
+  const { data } = ctx.getImageData(0, 0, W, H);
+
+  const buckets = new Map<number, { r: number; g: number; b: number; n: number }>();
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const a = data[i + 3];
+    if (a < 200) continue;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    // Skip near-black, near-white, and washed-out grey pixels.
+    if (max < 25 || min > 235) continue;
+    if (max - min < 18 && max > 60 && max < 200) continue;
+
+    // 5-bit-per-channel quantization for grouping similar shades.
+    const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    const slot = buckets.get(key);
+    if (slot) {
+      slot.r += r;
+      slot.g += g;
+      slot.b += b;
+      slot.n += 1;
+    } else {
+      buckets.set(key, { r, g, b, n: 1 });
+    }
+  }
+
+  const sorted = Array.from(buckets.values())
+    .map((s) => ({
+      rgb: [
+        Math.round(s.r / s.n),
+        Math.round(s.g / s.n),
+        Math.round(s.b / s.n),
+      ] as RGB,
+      n: s.n,
+    }))
+    .sort((a, b) => b.n - a.n);
+
+  const picked: RGB[] = [];
+  const MIN_DIST = 60;
+  for (const { rgb } of sorted) {
+    if (picked.every((p) => colorDistance(p, rgb) > MIN_DIST)) {
+      picked.push(rgb);
+      if (picked.length === 3) break;
+    }
+  }
+  return picked;
+}
+
+function colorDistance(a: RGB, b: RGB): number {
+  const dr = a[0] - b[0];
+  const dg = a[1] - b[1];
+  const db = a[2] - b[2];
+  return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+function applyAmbientPalette(palette: RGB[]): void {
+  const root = document.documentElement;
+  const [c1, c2, c3] = [palette[0], palette[1] ?? palette[0], palette[2] ?? palette[1] ?? palette[0]];
+  root.style.setProperty("--ambient-1", `${c1[0]}, ${c1[1]}, ${c1[2]}`);
+  root.style.setProperty("--ambient-2", `${c2[0]}, ${c2[1]}, ${c2[2]}`);
+  root.style.setProperty("--ambient-3", `${c3[0]}, ${c3[1]}, ${c3[2]}`);
 }
 
 // Every store builds a list of format-specific search links for a title.

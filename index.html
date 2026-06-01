@@ -69,6 +69,15 @@
     </script>
   </head>
   <body>
+    <!-- Ambient color-extracted background. Colors are set as CSS vars
+         on <html> after the movie poster loads (see main.ts). -->
+    <div id="ambient-bg" aria-hidden="true">
+      <div class="ambient-blob ambient-blob--1"></div>
+      <div class="ambient-blob ambient-blob--2"></div>
+      <div class="ambient-blob ambient-blob--3"></div>
+      <div class="ambient-blob ambient-blob--4"></div>
+    </div>
+
     <!-- Header -->
     <header style="border-bottom: 3px solid var(--bd); background: var(--bg)">
       <div
@@ -168,64 +177,6 @@
           </button>
         </form>
 
-        <!-- Format checkboxes -->
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 px-1">
-          <span class="brut-label">Formats</span>
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              id="fmt-4k"
-              checked
-              class="w-3.5 h-3.5 cursor-pointer"
-              style="accent-color: var(--fg)"
-            />
-            <span
-              class="text-xs font-black tracking-wide"
-              style="color: var(--fg)"
-              >4K UHD</span
-            >
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              id="fmt-bluray"
-              checked
-              class="w-3.5 h-3.5 cursor-pointer"
-              style="accent-color: var(--fg)"
-            />
-            <span
-              class="text-xs font-black tracking-wide"
-              style="color: var(--fg)"
-              >Blu-ray</span
-            >
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              id="fmt-steelbook"
-              class="w-3.5 h-3.5 cursor-pointer"
-              style="accent-color: var(--fg)"
-            />
-            <span
-              class="text-xs font-black tracking-wide"
-              style="color: var(--fg)"
-              >Steelbook</span
-            >
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              id="fmt-dvd"
-              class="w-3.5 h-3.5 cursor-pointer"
-              style="accent-color: var(--fg)"
-            />
-            <span
-              class="text-xs font-black tracking-wide"
-              style="color: var(--fg)"
-              >DVD</span
-            >
-          </label>
-        </div>
       </section>
 
       <!-- Loading spinner -->
@@ -335,6 +286,29 @@
           <p id="font-secondary-preview" class="settings-font-preview">
             The quick brown fox jumps over the lazy dog
           </p>
+        </div>
+
+        <!-- Formats -->
+        <div class="settings-section">
+          <p class="brut-label mb-3">Formats</p>
+          <div class="flex flex-col gap-2">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="fmt-4k" class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg)" />
+              <span class="text-xs font-black tracking-wide" style="color: var(--fg)">4K UHD</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="fmt-bluray" class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg)" />
+              <span class="text-xs font-black tracking-wide" style="color: var(--fg)">Blu-ray</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="fmt-steelbook" class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg)" />
+              <span class="text-xs font-black tracking-wide" style="color: var(--fg)">Steelbook</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="fmt-dvd" class="w-3.5 h-3.5 cursor-pointer" style="accent-color: var(--fg)" />
+              <span class="text-xs font-black tracking-wide" style="color: var(--fg)">DVD</span>
+            </label>
+          </div>
         </div>
       </div>
     </div>

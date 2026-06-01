@@ -63,10 +63,136 @@ html.dark {
 /* ─── Base ───────────────────────────────────────────────────────────────────── */
 
 body {
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--fg);
   font-family: var(--font-secondary);
-  transition: background-color 0.1s, color 0.1s;
+  transition: color 0.1s;
+  position: relative;
+}
+
+html {
+  background-color: var(--bg);
+}
+
+/* ─── Ambient poster-color background ────────────────────────────────────────
+   Four overlapping radial blobs with high blur form a soft, organic glow
+   tinted to the current poster. Colors come from CSS vars set in main.ts
+   after extracting a palette from the poster; defaults keep the look
+   atmospheric before any search. Pointer-events off so it never blocks UI. */
+
+:root {
+  --ambient-1: 120, 120, 140;
+  --ambient-2: 80, 90, 110;
+  --ambient-3: 60, 70, 90;
+  --ambient-alpha: 0.55;
+}
+
+html.dark {
+  --ambient-alpha: 0.45;
+}
+
+#ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+  transition: background-color 0.4s ease;
+}
+
+.ambient-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: var(--ambient-alpha);
+  will-change: transform;
+  transition: background 1.2s ease;
+}
+
+.ambient-blob--1 {
+  width: 60vw;
+  height: 60vw;
+  top: -15vw;
+  left: -10vw;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--ambient-1), 0.95) 0%,
+    rgba(var(--ambient-1), 0) 70%
+  );
+  filter: blur(100px);
+  animation: ambient-drift-1 22s ease-in-out infinite alternate;
+}
+
+.ambient-blob--2 {
+  width: 55vw;
+  height: 55vw;
+  top: 10vh;
+  right: -15vw;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--ambient-2), 0.9) 0%,
+    rgba(var(--ambient-2), 0) 70%
+  );
+  filter: blur(110px);
+  animation: ambient-drift-2 26s ease-in-out infinite alternate;
+}
+
+.ambient-blob--3 {
+  width: 65vw;
+  height: 65vw;
+  bottom: -20vw;
+  left: 10vw;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--ambient-3), 0.9) 0%,
+    rgba(var(--ambient-3), 0) 70%
+  );
+  filter: blur(120px);
+  animation: ambient-drift-3 30s ease-in-out infinite alternate;
+}
+
+.ambient-blob--4 {
+  width: 45vw;
+  height: 45vw;
+  top: 30vh;
+  left: 30vw;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--ambient-1), 0.6) 0%,
+    rgba(var(--ambient-2), 0.3) 40%,
+    rgba(var(--ambient-3), 0) 75%
+  );
+  filter: blur(80px);
+  opacity: calc(var(--ambient-alpha) * 0.8);
+  animation: ambient-drift-4 18s ease-in-out infinite alternate;
+}
+
+@keyframes ambient-drift-1 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(8vw, 6vh, 0) scale(1.15); }
+}
+@keyframes ambient-drift-2 {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-10vw, 8vh, 0) scale(1.1); }
+}
+@keyframes ambient-drift-3 {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to   { transform: translate3d(6vw, -8vh, 0) scale(0.95); }
+}
+@keyframes ambient-drift-4 {
+  from { transform: translate3d(0, 0, 0) scale(0.9); }
+  to   { transform: translate3d(-6vw, -5vh, 0) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob { animation: none; }
+}
+
+/* Make the page surfaces translucent so the ambient glow shows through. */
+header,
+footer {
+  background: transparent !important;
 }
 
 h1,
