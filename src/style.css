@@ -782,8 +782,80 @@ html.dark .brut-select {
   gap: 0.5rem;
 }
 
+.wishlist-fmt-btn,
 .wishlist-remove {
   flex: none;
+}
+
+/* Placeholder when a wishlist item has no formats chosen. */
+.wishlist-no-fmt {
+  font-family: var(--font-secondary);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+}
+
+/* Per-item format picker — revealed by the "Formats" button. */
+.wishlist-formats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.5rem 1rem;
+}
+.wishlist-formats.hidden {
+  display: none;
+}
+.wishlist-formats .brut-label {
+  margin-right: 0.25rem;
+}
+
+/* A format toggle pill: ghost when off, format-tinted when on. */
+.wishlist-fmt-opt {
+  --fmt: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  font-family: var(--font-secondary);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--fg) 62%, transparent);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.wishlist-fmt-opt::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fmt);
+  opacity: 0.4;
+  flex: none;
+  transition: opacity 0.12s ease;
+}
+.wishlist-fmt-opt:hover {
+  border-color: color-mix(in srgb, var(--fmt) 45%, transparent);
+}
+.wishlist-fmt-opt--on {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fmt) 12%, transparent);
+  border-color: color-mix(in srgb, var(--fmt) 45%, transparent);
+}
+.wishlist-fmt-opt--on::before {
+  opacity: 1;
+}
+/* The native checkbox drives state; the pill itself is the visible control. */
+.wishlist-fmt-check {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
 
 /* Collapsed per-store search options. */

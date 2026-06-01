@@ -371,8 +371,11 @@ function selectedFormats(): StoreFormat[] {
   });
 }
 
-function buildHmvSearchLinks(movieTitle: string): StoreDeal[] {
-  return selectedFormats().map(({ format, hmvFormat }) => ({
+function buildHmvSearchLinks(
+  movieTitle: string,
+  formats: StoreFormat[]
+): StoreDeal[] {
+  return formats.map(({ format, hmvFormat }) => ({
     title: movieTitle,
     format,
     price: "Search HMV",
@@ -384,15 +387,16 @@ function buildHmvSearchLinks(movieTitle: string): StoreDeal[] {
   }));
 }
 
-// Builds one format-specific deal per selected format, appending each format's
+// Builds one format-specific deal per given format, appending each format's
 // keywords to the title and routing the combined query through `urlFor`. Shared
 // by every plain-text store search (Amazon, Rarewaves, Zavvi, Arrow Films).
 function buildKeywordSearchLinks(
   movieTitle: string,
+  formats: StoreFormat[],
   label: string,
   urlFor: (query: string) => string
 ): StoreDeal[] {
-  return selectedFormats().map(({ format, keywords }) => ({
+  return formats.map(({ format, keywords }) => ({
     title: movieTitle,
     format,
     price: label,
@@ -400,35 +404,51 @@ function buildKeywordSearchLinks(
   }));
 }
 
-function buildAmazonSearchLinks(movieTitle: string): StoreDeal[] {
+function buildAmazonSearchLinks(
+  movieTitle: string,
+  formats: StoreFormat[]
+): StoreDeal[] {
   return buildKeywordSearchLinks(
     movieTitle,
+    formats,
     "Search Amazon",
     (q) => `https://www.amazon.co.uk/s?k=${encodeURIComponent(q)}&i=dvd`
   );
 }
 
-function buildRarewavesSearchLinks(movieTitle: string): StoreDeal[] {
+function buildRarewavesSearchLinks(
+  movieTitle: string,
+  formats: StoreFormat[]
+): StoreDeal[] {
   return buildKeywordSearchLinks(
     movieTitle,
+    formats,
     "Search Rarewaves",
     (q) =>
       `https://www.rarewaves.com/search?q=${encodeURIComponent(q)}&page=1&view=36&grid_list=grid-view&sort_by=manual&filter=type_Blu-ray`
   );
 }
 
-function buildZavviSearchLinks(movieTitle: string): StoreDeal[] {
+function buildZavviSearchLinks(
+  movieTitle: string,
+  formats: StoreFormat[]
+): StoreDeal[] {
   return buildKeywordSearchLinks(
     movieTitle,
+    formats,
     "Search Zavvi",
     (q) =>
       `https://www.zavvi.com/search/?q=${encodeURIComponent(q)}&facetFilters=categoryLevel2%3ADVD+and+Blu-Ray%7CcategoryLevel3%3ABlu-ray`
   );
 }
 
-function buildArrowSearchLinks(movieTitle: string): StoreDeal[] {
+function buildArrowSearchLinks(
+  movieTitle: string,
+  formats: StoreFormat[]
+): StoreDeal[] {
   return buildKeywordSearchLinks(
     movieTitle,
+    formats,
     "Search Arrow",
     (q) => `https://www.arrowfilms.com/search?q=${encodeURIComponent(q)}`
   );
@@ -663,10 +683,11 @@ function applyAmbientPalette(palette: RGB[]): void {
   root.style.setProperty("--ambient-3", `${c3[0]}, ${c3[1]}, ${c3[2]}`);
 }
 
-// Every store builds a list of format-specific search links for a title.
+// Every store builds a list of format-specific search links for a title,
+// restricted to the formats passed in.
 const STORE_SEARCHES: {
   name: string;
-  build: (title: string) => StoreDeal[];
+  build: (title: string, formats: StoreFormat[]) => StoreDeal[];
 }[] = [
   { name: "HMV", build: buildHmvSearchLinks },
   { name: "Amazon", build: buildAmazonSearchLinks },
@@ -681,16 +702,21 @@ let currentMovieTitle: string | null = null;
 
 // Open a search tab at every store for a single format of a given title.
 function openAllForFormat(title: string, format: string): void {
+  const sf = STORE_FORMATS.find((f) => f.format === format);
+  if (!sf) return;
   for (const { build } of STORE_SEARCHES) {
-    const deal = build(title).find((d) => d.format === format);
+    const deal = build(title, [sf])[0];
     if (deal) window.open(deal.url, "_blank", "noopener");
   }
 }
 
-// One ghost "Open all <format>" chip per selected format. Each chip carries its
+// One ghost "Open all <format>" chip per given format. Each chip carries its
 // own title so a single delegated handler can serve both pages.
-function buildOpenAllChipsHtml(movieTitle: string): string {
-  return selectedFormats()
+function buildOpenAllChipsHtml(
+  movieTitle: string,
+  formats: StoreFormat[]
+): string {
+  return formats
     .map(({ format }) => {
       const fmtClass = FORMAT_FMT_CLASS[format] ?? FORMAT_FMT_CLASS["Physical"];
       return `
@@ -705,10 +731,13 @@ function buildOpenAllChipsHtml(movieTitle: string): string {
     .join("");
 }
 
-// One row per store, with a colour-coded lookup link per selected format.
-function buildStoreRowsHtml(movieTitle: string): string {
+// One row per store, with a colour-coded lookup link per given format.
+function buildStoreRowsHtml(
+  movieTitle: string,
+  formats: StoreFormat[]
+): string {
   return STORE_SEARCHES.map(({ name, build }) => {
-    const linksHtml = build(movieTitle)
+    const linksHtml = build(movieTitle, formats)
       .map((deal) => {
         const fmtClass =
           FORMAT_FMT_CLASS[deal.format] ?? FORMAT_FMT_CLASS["Physical"];
@@ -736,7 +765,8 @@ function buildStoreRowsHtml(movieTitle: string): string {
 // Condensed store links markup for the finder result: "open all" controls above
 // a full list of per-store lookup rows.
 function buildStoreLinksHtml(movieTitle: string): string {
-  if (selectedFormats().length === 0) {
+  const formats = selectedFormats();
+  if (formats.length === 0) {
     return `
       <p class="px-6 py-5 text-sm font-black tracking-wide" style="color: var(--fg);">
         No formats selected.
@@ -748,9 +778,12 @@ function buildStoreLinksHtml(movieTitle: string): string {
     <div class="px-6 py-5">
       <div class="store-link-openall">
         <span class="brut-label">Open all stores</span>
-        ${buildOpenAllChipsHtml(movieTitle)}
+        ${buildOpenAllChipsHtml(movieTitle, formats)}
       </div>
-      <div class="flex flex-col gap-2">${buildStoreRowsHtml(movieTitle)}</div>
+      <div class="flex flex-col gap-2">${buildStoreRowsHtml(
+        movieTitle,
+        formats
+      )}</div>
     </div>
   `;
 }
@@ -781,17 +814,34 @@ interface WishlistItem {
   title: string;
   year: string;
   poster_path: string | null;
+  // The formats the user wants to buy this film in. Drives the per-card
+  // open-all chips and per-store lookup rows, independent of the global setting.
+  formats: string[];
 }
 
+// A movie as shown in the finder, before it carries its own wishlist formats.
+type FinderMovie = Omit<WishlistItem, "formats">;
+
 // The movie currently shown in the finder, so it can be saved to the wishlist.
-let currentMovie: WishlistItem | null = null;
+let currentMovie: FinderMovie | null = null;
+
+// Resolve a stored item's format names to ordered StoreFormat objects.
+function itemFormats(item: WishlistItem): StoreFormat[] {
+  return STORE_FORMATS.filter((f) => item.formats.includes(f.format));
+}
 
 function loadWishlist(): WishlistItem[] {
   try {
     const raw = localStorage.getItem("bf-wishlist");
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
-      if (Array.isArray(parsed)) return parsed as WishlistItem[];
+      if (Array.isArray(parsed)) {
+        // Normalise older entries saved before per-item formats existed.
+        return (parsed as WishlistItem[]).map((m) => ({
+          ...m,
+          formats: Array.isArray(m.formats) ? m.formats : [...ALL_FORMATS],
+        }));
+      }
     }
   } catch {
     /* ignore */
@@ -807,13 +857,18 @@ function isInWishlist(id: number): boolean {
   return loadWishlist().some((m) => m.id === id);
 }
 
-function toggleWishlist(movie: WishlistItem): void {
+function toggleWishlist(movie: FinderMovie): void {
   const items = loadWishlist();
   const idx = items.findIndex((m) => m.id === movie.id);
   if (idx >= 0) {
     items.splice(idx, 1);
   } else {
-    items.unshift(movie);
+    // Seed new entries from the global format selection, falling back to all.
+    const selected = selectedFormats().map((f) => f.format);
+    items.unshift({
+      ...movie,
+      formats: selected.length > 0 ? selected : [...ALL_FORMATS],
+    });
   }
   saveWishlist(items);
   updateWishlistCount();
@@ -826,6 +881,24 @@ function removeFromWishlist(id: number): void {
   updateWishlistCount();
   updateWishlistToggleButton();
   renderWishlist();
+}
+
+// Add or remove a single format for one wishlist item, preserving the canonical
+// format order. Returns the updated item, or null if it no longer exists.
+function setItemFormat(
+  id: number,
+  format: string,
+  on: boolean
+): WishlistItem | null {
+  const items = loadWishlist();
+  const item = items.find((m) => m.id === id);
+  if (!item) return null;
+  const set = new Set(item.formats);
+  if (on) set.add(format);
+  else set.delete(format);
+  item.formats = ALL_FORMATS.filter((f) => set.has(f));
+  saveWishlist(items);
+  return item;
 }
 
 // Reflect the saved/unsaved state on the finder's add-to-wishlist button.
@@ -843,8 +916,43 @@ function updateWishlistCount(): void {
   wishlistCount.classList.toggle("hidden", n === 0);
 }
 
-// Minimal wishlist card: poster + title, a remove control, and the shared
-// store-links block (open-all chips + always-visible per-store lookups).
+// The "open all" chips + store rows for one wishlist item, given its formats.
+function buildWishlistActionsHtml(m: WishlistItem): string {
+  const formats = itemFormats(m);
+  if (formats.length === 0) {
+    return `<span class="wishlist-no-fmt">No formats — add one →</span>`;
+  }
+  return buildOpenAllChipsHtml(m.title, formats);
+}
+
+function buildWishlistRowsHtml(m: WishlistItem): string {
+  return buildStoreRowsHtml(m.title, itemFormats(m));
+}
+
+// A toggle pill per format for picking which formats to buy this film in.
+function buildFormatPickerHtml(m: WishlistItem): string {
+  return STORE_FORMATS.map(({ format }) => {
+    const fmtClass = FORMAT_FMT_CLASS[format] ?? FORMAT_FMT_CLASS["Physical"];
+    const on = m.formats.includes(format);
+    return `
+      <label class="wishlist-fmt-opt ${fmtClass} ${
+      on ? "wishlist-fmt-opt--on" : ""
+    }">
+        <input
+          type="checkbox"
+          class="wishlist-fmt-check"
+          data-id="${m.id}"
+          data-format="${escapeHtml(format)}"
+          ${on ? "checked" : ""}
+        />
+        <span>${escapeHtml(format)}</span>
+      </label>
+    `;
+  }).join("");
+}
+
+// Compact wishlist card: poster + title, inline open-all chips for the chosen
+// formats, an editable format picker, and collapsed per-store lookups.
 function renderWishlist(): void {
   const items = loadWishlist();
   wishlistEmpty.classList.toggle("hidden", items.length > 0);
@@ -859,22 +967,24 @@ function renderWishlist(): void {
              class="wishlist-card__poster"
            />`
         : `<div class="wishlist-card__poster wishlist-card__poster--empty"></div>`;
-      const hasFormats = selectedFormats().length > 0;
-      const storesSection = hasFormats
-        ? `<details class="wishlist-stores">
-             <summary class="wishlist-stores__summary">Search individual stores</summary>
-             <div class="wishlist-stores__body">${buildStoreRowsHtml(m.title)}</div>
-           </details>`
-        : "";
       return `
-        <article class="brut-card overflow-hidden">
+        <article class="brut-card overflow-hidden" data-id="${m.id}">
           <div class="wishlist-card__head">
             ${poster}
             <div class="min-w-0 flex-1">
               <h3 class="text-lg font-black tracking-wide leading-tight" style="color: var(--fg);">${safeTitle}</h3>
               <p class="brut-label mt-1">${escapeHtml(m.year)}</p>
             </div>
-            <div class="wishlist-card__actions">${buildOpenAllChipsHtml(m.title)}</div>
+            <div class="wishlist-card__actions">${buildWishlistActionsHtml(
+              m
+            )}</div>
+            <button
+              type="button"
+              class="brut-toggle shrink-0 wishlist-fmt-btn"
+              data-id="${m.id}"
+              aria-expanded="false"
+              title="Choose formats"
+            >Formats</button>
             <button
               type="button"
               class="brut-toggle shrink-0 wishlist-remove"
@@ -883,23 +993,77 @@ function renderWishlist(): void {
               title="Remove from wishlist"
             >✕</button>
           </div>
-          ${storesSection}
+          <div class="wishlist-formats hidden">
+            <span class="brut-label">Buy in</span>
+            ${buildFormatPickerHtml(m)}
+          </div>
+          <details class="wishlist-stores">
+            <summary class="wishlist-stores__summary">Search individual stores</summary>
+            <div class="wishlist-stores__body">${buildWishlistRowsHtml(m)}</div>
+          </details>
         </article>
       `;
     })
     .join("");
 }
 
-// Delegate open-all chips and remove buttons inside the wishlist list.
-wishlistList.addEventListener("click", (e) => {
-  const remove = (e.target as HTMLElement).closest<HTMLButtonElement>(
-    ".wishlist-remove"
+// Re-render only the format-driven parts of one card, so the format picker
+// panel stays open while the user toggles formats.
+function refreshWishlistCard(item: WishlistItem): void {
+  const card = wishlistList.querySelector(
+    `article[data-id="${item.id}"]`
   );
+  if (!card) return;
+  const actions = card.querySelector(".wishlist-card__actions");
+  if (actions) actions.innerHTML = buildWishlistActionsHtml(item);
+  const body = card.querySelector(".wishlist-stores__body");
+  if (body) body.innerHTML = buildWishlistRowsHtml(item);
+  card
+    .querySelectorAll<HTMLLabelElement>(".wishlist-fmt-opt")
+    .forEach((opt) => {
+      const input = opt.querySelector<HTMLInputElement>(".wishlist-fmt-check");
+      opt.classList.toggle("wishlist-fmt-opt--on", !!input?.checked);
+    });
+}
+
+// Delegate open-all chips, remove, and the format-picker toggle.
+wishlistList.addEventListener("click", (e) => {
+  const target = e.target as HTMLElement;
+
+  const remove = target.closest<HTMLButtonElement>(".wishlist-remove");
   if (remove?.dataset.id) {
     removeFromWishlist(Number(remove.dataset.id));
     return;
   }
+
+  const fmtBtn = target.closest<HTMLButtonElement>(".wishlist-fmt-btn");
+  if (fmtBtn) {
+    const panel = fmtBtn
+      .closest("article")
+      ?.querySelector(".wishlist-formats");
+    if (panel) {
+      const open = panel.classList.toggle("hidden");
+      fmtBtn.setAttribute("aria-expanded", String(!open));
+      fmtBtn.classList.toggle("brut-toggle--active", !open);
+    }
+    return;
+  }
+
   handleOpenAllClick(e);
+});
+
+// Toggling a format checkbox updates that item and refreshes its links in place.
+wishlistList.addEventListener("change", (e) => {
+  const check = (e.target as HTMLElement).closest<HTMLInputElement>(
+    ".wishlist-fmt-check"
+  );
+  if (!check?.dataset.id || !check.dataset.format) return;
+  const item = setItemFormat(
+    Number(check.dataset.id),
+    check.dataset.format,
+    check.checked
+  );
+  if (item) refreshWishlistCard(item);
 });
 
 // ─── Page navigation ──────────────────────────────────────────────────────────
@@ -934,8 +1098,6 @@ for (const { checkboxId } of STORE_FORMATS) {
     }).map(({ format }) => format);
     saveSettings(s);
     if (currentMovieTitle) renderStoreLinks(currentMovieTitle);
-    renderWishlist();
-    updateWishlistToggleButton();
   });
 }
 
