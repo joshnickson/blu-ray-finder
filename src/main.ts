@@ -422,20 +422,14 @@ function buildArrowSearchLinks(movieTitle: string): StoreDeal[] {
 
 // ─── Rendering ────────────────────────────────────────────────────────────────
 
-const FORMAT_BADGE: Record<string, string> = {
-  "4K UHD": "brut-badge brut-badge--4k",
-  "Blu-ray": "brut-badge brut-badge--bluray",
-  DVD: "brut-badge brut-badge--dvd",
-  Steelbook: "brut-badge brut-badge--steelbook",
-  Physical: "brut-badge brut-badge--physical",
-};
-
-const FORMAT_OPEN_ALL_CLASS: Record<string, string> = {
-  "4K UHD": "open-all-btn--4k",
-  "Blu-ray": "open-all-btn--bluray",
-  DVD: "open-all-btn--dvd",
-  Steelbook: "open-all-btn--steelbook",
-  Physical: "open-all-btn--physical",
+// Per-format accent class. Sets the --fmt colour var consumed by both the
+// open-all ghost chips and the subtle format-lookup links.
+const FORMAT_FMT_CLASS: Record<string, string> = {
+  "4K UHD": "fmt-4k",
+  "Blu-ray": "fmt-bluray",
+  DVD: "fmt-dvd",
+  Steelbook: "fmt-steelbook",
+  Physical: "fmt-physical",
 };
 
 function renderMovieInfo(details: TmdbMovieDetails, director: string): void {
@@ -684,11 +678,11 @@ function renderStoreLinks(movieTitle: string): void {
   const openAllHtml = formats
     .map(
       ({ format }) => {
-        const fmtClass = FORMAT_OPEN_ALL_CLASS[format] ?? "";
+        const fmtClass = FORMAT_FMT_CLASS[format] ?? FORMAT_FMT_CLASS["Physical"];
         return `
         <button
           type="button"
-          class="brut-btn px-3 py-1.5 text-xs open-all-btn ${fmtClass}"
+          class="open-all-btn ${fmtClass}"
           data-format="${escapeHtml(format)}"
         >Open all ${escapeHtml(format)} ↗</button>
       `;
@@ -699,16 +693,16 @@ function renderStoreLinks(movieTitle: string): void {
   const rowsHtml = STORE_SEARCHES.map(({ name, build }) => {
     const linksHtml = build(movieTitle)
       .map((deal) => {
-        const badgeClass =
-          FORMAT_BADGE[deal.format] ?? FORMAT_BADGE["Physical"];
+        const fmtClass =
+          FORMAT_FMT_CLASS[deal.format] ?? FORMAT_FMT_CLASS["Physical"];
         return `
           <a
             href="${deal.url}"
             target="_blank"
             rel="noopener noreferrer"
-            class="store-link"
+            class="store-link ${fmtClass}"
             title="${escapeHtml(`${name} — ${deal.format}`)}"
-          ><span class="${badgeClass}">${escapeHtml(deal.format)}</span></a>
+          >${escapeHtml(deal.format)}</a>
         `;
       })
       .join("");
